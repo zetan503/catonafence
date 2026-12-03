@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2a5e"/>
+      <stop offset="0.55" stop-color="#7a4a7e"/>
+      <stop offset="1" stop-color="#ff9a5c"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="620" cy="110" r="70" fill="url(#glow)"/>
+  <circle cx="620" cy="110" r="34" fill="#fdf2c0"/>
+  <circle cx="608" cy="100" r="5" fill="#e8d99a"/>
+  <circle cx="632" cy="122" r="3.5" fill="#e8d99a"/>
+  <!-- Stars -->
+  <g fill="#ffffff">
+    <circle cx="90" cy="60" r="2"/><circle cx="180" cy="110" r="1.5"/>
+    <circle cx="300" cy="50" r="2"/><circle cx="430" cy="90" r="1.5"/>
+    <circle cx="520" cy="40" r="2"/><circle cx="700" cy="190" r="1.5"/>
+    <circle cx="740" cy="70" r="2"/><circle cx="60" cy="180" r="1.5"/>
+    <circle cx="380" cy="150" r="1.5"/><circle cx="240" cy="160" r="1.5"/>
+  </g>
+
+  <!-- Fence -->
+  <g>
+    <!-- horizontal rails behind pickets -->
+    <rect x="0" y="335" width="800" height="13" fill="#8a5a33"/>
+    <rect x="0" y="395" width="800" height="13" fill="#8a5a33"/>
+    <!-- pickets -->
+    <g fill="#a9713f" stroke="#6f4522" stroke-width="2">
+      <path d="M30 430 V310 l11 -14 11 14 V430 Z"/>
+      <path d="M118 430 V310 l11 -14 11 14 V430 Z"/>
+      <path d="M206 430 V310 l11 -14 11 14 V430 Z"/>
+      <path d="M294 430 V310 l11 -14 11 14 V430 Z"/>
+      <path d="M382 430 V310 l11 -14 11 14 V430 Z"/>
+      <path d="M470 430 V310 l11 -14 11 14 V430 Z"/>
+      <path d="M558 430 V310 l11 -14 11 14 V430 Z"/>
+      <path d="M646 430 V310 l11 -14 11 14 V430 Z"/>
+      <path d="M734 430 V310 l11 -14 11 14 V430 Z"/>
+    </g>
+  </g>
+
+  <!-- Ground -->
+  <rect x="0" y="428" width="800" height="72" fill="#23421c"/>
+  <g stroke="#2f5a24" stroke-width="3" stroke-linecap="round">
+    <path d="M60 460 l-5 -14 M68 462 l0 -16 M76 460 l5 -14"/>
+    <path d="M420 468 l-5 -14 M428 470 l0 -16 M436 468 l5 -14"/>
+    <path d="M650 455 l-5 -14 M658 457 l0 -16 M666 455 l5 -14"/>
+  </g>
+
+  <!-- Cat -->
+  <g>
+    <!-- tail -->
+    <path d="M505 262 C 548 252 560 215 542 182" fill="none" stroke="#e8873a" stroke-width="10" stroke-linecap="round"/>
+    <path d="M520 246 C 542 236 550 216 542 196" fill="none" stroke="#c56a24" stroke-width="4" stroke-linecap="round"/>
+    <!-- legs -->
+    <g stroke="#e8873a" stroke-width="10" stroke-linecap="round">
+      <path d="M408 266 L 432 295"/>
+      <path d="M400 270 L 386 296"/>
+      <path d="M488 268 L 470 296"/>
+      <path d="M494 265 L 522 293"/>
+    </g>
+    <!-- paws -->
+    <g fill="#e8873a">
+      <ellipse cx="434" cy="296" rx="8" ry="5"/>
+      <ellipse cx="385" cy="297" rx="8" ry="5"/>
+      <ellipse cx="469" cy="297" rx="8" ry="5"/>
+      <ellipse cx="524" cy="294" rx="8" ry="5"/>
+    </g>
+    <!-- body -->
+    <path d="M382 262 C 386 236 498 230 512 254 C 519 268 511 280 494 282 C 450 290 396 288 383 276 C 377 270 378 268 382 262 Z" fill="#e8873a"/>
+    <!-- stripes -->
+    <g stroke="#c56a24" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M455 233 q4 14 0 26"/>
+      <path d="M480 235 q5 13 1 25"/>
+      <path d="M505 245 q4 10 0 20"/>
+    </g>
+    <!-- chest patch -->
+    <ellipse cx="392" cy="272" rx="14" ry="12" fill="#fbe3c2"/>
+    <!-- ears -->
+    <path d="M358 238 L 350 212 L 372 232 Z" fill="#e8873a"/>
+    <path d="M378 232 L 390 208 L 396 236 Z" fill="#e8873a"/>
+    <path d="M358 233 L 355 219 L 368 231 Z" fill="#f2a3a3"/>
+    <path d="M383 230 L 389 214 L 392 231 Z" fill="#f2a3a3"/>
+    <!-- head -->
+    <circle cx="371" cy="252" r="19" fill="#e8873a"/>
+    <g stroke="#c56a24" stroke-width="3" stroke-linecap="round">
+      <path d="M368 236 q3 6 1 10"/>
+      <path d="M378 234 q3 6 1 10"/>
+    </g>
+    <!-- face -->
+    <circle cx="362" cy="250" r="4.5" fill="#2c1e12"/>
+    <circle cx="363.5" cy="248.5" r="1.3" fill="#ffffff"/>
+    <path d="M350 257 l6 2 -6 3 q-3 -2.5 0 -5 Z" fill="#e06a7a"/>
+    <!-- whiskers -->
+    <g stroke="#fbe3c2" stroke-width="1.5" stroke-linecap="round">
+      <path d="M352 254 L 334 250 M352 258 L 334 260 M354 262 L 338 268"/>
+    </g>
+  </g>
+</svg>

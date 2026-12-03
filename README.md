@@ -1,0 +1,99 @@
+# Cat on a Fence
+
+One prompt, three LLMs, one complete HTML5 arcade game — plus a Digital Spaceport SVG round for dessert. This repo is the whole bake-off: the prompts, every raw output, and the games, playable as-is in any browser.
+
+## The prompts
+
+### Round 1 — the Digital Spaceport cat ([live comparison](site/index.html))
+
+Verbatim from [digitalspaceport.com/about/testing-local-llms](https://www.digitalspaceport.com/about/testing-local-llms/):
+
+> create an svg of a cat walking on a fence. Make it excellent! You ONLY have 2K total tokens so do not spend much time thinking!!
+
+and the animated variant:
+
+> create an **animated** svg of a cat walking on a fence. Make it excellent! You ONLY have 2K total tokens so do not spend much time thinking!!
+
+"2K tokens" is a model instruction, not a harness cap — token-budget obedience vs visual quality turned out to be the trade-off this round measures.
+
+### Round 2 — the full game ([PROMPT-recreate.md](PROMPT-recreate.md))
+
+A ~9 KB single-shot spec for a self-contained `game.html`: 1280×720 canvas night side-scroller, 5 parallax layers, stomp/pounce/duck combat with an airborne-attackable/grounded-hittable hitbox rule, 5 enemy types, hawk state machine, spawn director, stages, combos, 3 skins, synthesized WebAudio MIDI-style soundtrack, and an autopilot attract-mode AI that must soak ≥150 s error-free to stage ≥6. Zero dependencies, `file://`-runnable.
+
+Models were run one-shot, streaming, with their full native thinking on.
+
+## Example output
+
+Static SVG entries (2K-budget prompt):
+
+| | GLM-5.3-Flash | qwen3.8-flash-next | DeepSeek-V4.1-Flash-TF |
+|---|---|---|---|
+| ![glm](site/glm53flash.png) | ![sparkqwen](site/sparkqwen.png) | ![ds41](site/ds41.png) |
+
+Full comparison grid (static + animated, frozen animation frames):
+
+![grid](site/ds41-grid.png)
+
+The winning game build — DeepSeek-V4.1-Flash-TF's `ds41-game.html`, one shot, zero console errors over a 150 s autopilot soak (see [game comparison](site/game-compare.html)):
+
+Play it live: **[site/ds41-game.html](https://zetan503.github.io/catonafence/ds41-game.html)** or any of the entries below.
+
+## Results
+
+### SVG round
+
+| run | model | completion tok | latency | grade |
+|---|---|---|---|---|
+| static | GLM-5.3-Flash | 3,412 | 18.6 s | 5/10 — cat levitates over pickets |
+| static | qwen3.8-flash-next | 7,637 (+2,044 reasoning) | 167.9 s | 7/10 — paws on rail + contact shadow |
+| static | DeepSeek-V4.1-Flash-TF | 4,276 (~4.3K reasoning) | 58.0 s | **7.5/10 best** — sunset backlight, expressive tail |
+| animated | GLM-5.3-Flash | 2,287 | 12.0 s | 6.5/10 — obeyed the 2K ask; cat clipped, no tail |
+| animated | qwen3.8-flash-next | 10,490 (+7,165 reasoning) | 251.2 s | 6/10 — floating post-caps, no hind legs |
+| animated | DeepSeek-V4.1-Flash-TF | 10,111 (~10.5K reasoning) | 129.6 s | 5.5/10 — walks in place, stubby stride |
+
+Token-budget obedience was GLM's standout trait; spatial/visual quality was the thinking models'.
+
+### Game round
+
+Soak protocol: headless Chromium, autopilot on, 150 s, shape-agnostic DOM + global-introspection probe, validated against the hand-built baseline first.
+
+| entry | completion tok | wall | console errors | final | verdict |
+|---|---|---|---|---|---|
+| hand-built baseline | — | — | 0 | 1,019 pts · stage 7 | reference |
+| GLM-5.3-Flash ([play](site/glm-game.html)) | 97,373 | 605 s | 0 | 2,400 pts · stage 6 | complete, playable |
+| qwen3.8-flash-next ([play](site/spark-game.html)) | — | — | fatal at boot | DNF | ~90% rendered, 8/10 art, `ReferenceError: ai is not defined` kills the loop |
+| DeepSeek-V4.1-Flash-TF ([play](site/ds41-game.html)) | 86,000 | 984 s | 0 | 2,256 pts · stage 7 | **only complete + playable + survived soak to stage 7** |
+
+## Play
+
+Every game is a single self-contained HTML file — no server, no build:
+
+```
+open site/ds41-game.html   # or glm-game.html / spark-game.html / game.html (baseline)
+```
+
+Controls: `←→`/`AD` move · `Space`/`↑`/`W` jump · `X`/`J` pounce · `↓`/`S` duck · `Q` autopilot · `M` mute · `P` pause · `R` retry · `1/2/3` cat skin. Autopilot is the default; a god-mode demo runs behind the menu.
+
+## Repo layout
+
+```
+PROMPT-recreate.md   the full game spec, verbatim as given to the models
+README.md            this file
+site/
+  index.html         self-contained SVG bake-off page (inlined SVGs, live anims)
+  game-compare.html  game shootout scoreboard
+  game.html          hand-built reference game
+  glm-game.html      GLM-5.3-Flash one-shot
+  spark-game.html    qwen3.8-flash-next one-shot (DNF, kept for the autopsy)
+  ds41-game.html     DeepSeek-V4.1-Flash-TF one-shot — winner
+  *.svg / *.png      raw SVG entries + rendered/frozen screenshots
+  README.md          run log: endpoints, harnesses, rerun notes
+```
+
+## Provenance
+
+- **GLM-5.3-Flash** — NVFP4 quant, vLLM, 368K ctx, served on the local fleet.
+- **qwen3.8-flash-next** — spark lane, served via api.zetan.cc (litellm).
+- **DeepSeek-V4.1-Flash-TF** — spark lane (TensorFold dual), swapped in for the 2026-10-11 rerun; streaming SSE required (edge nginx 504s non-streaming at 300 s).
+
+Runs: 2026-10-10 / 2026-10-11. Full harness and endpoint notes in [site/README.md](site/README.md).

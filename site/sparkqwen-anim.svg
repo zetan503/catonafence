@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="100%" height="450" role="img" aria-label="Animated cat walking on a fence">
+  <title>Animated Cat Walking on a Fence</title>
+
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff7e6"/>
+      <stop offset="0.55" stop-color="#ffd4a3"/>
+      <stop offset="1" stop-color="#f9b17c"/>
+    </linearGradient>
+
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b07642"/>
+      <stop offset="0.45" stop-color="#8b5a33"/>
+      <stop offset="1" stop-color="#6b4223"/>
+    </linearGradient>
+
+    <linearGradient id="catBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffbb73"/>
+      <stop offset="1" stop-color="#ef9d4c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="900" height="450" fill="url(#sky)"/>
+
+  <!-- Sun -->
+  <circle cx="720" cy="95" r="72" fill="#ffe28a" opacity="0.18"/>
+  <circle cx="720" cy="95" r="40" fill="#ffe28a" opacity="0.95"/>
+
+  <!-- Distant hills -->
+  <ellipse cx="140" cy="295" rx="190" ry="60" fill="#f2a65d" opacity="0.45"/>
+  <ellipse cx="700" cy="305" rx="260" ry="52" fill="#e98f50" opacity="0.38"/>
+
+  <!-- Clouds -->
+  <g fill="#ffffff" opacity="0.86">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;-90 0" dur="24s" repeatCount="indefinite"/>
+      <ellipse cx="220" cy="82" rx="38" ry="18"/>
+      <ellipse cx="250" cy="70" rx="28" ry="22"/>
+      <ellipse cx="282" cy="84" rx="32" ry="15"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;-80 0" dur="18s" begin="-9s" repeatCount="indefinite"/>
+      <ellipse cx="620" cy="132" rx="44" ry="18"/>
+      <ellipse cx="654" cy="120" rx="30" ry="23"/>
+      <ellipse cx="690" cy="134" rx="34" ry="16"/>
+    </g>
+  </g>
+
+  <!-- Grass -->
+  <rect x="0" y="388" width="900" height="62" fill="#6b9e59"/>
+  <rect x="0" y="388" width="900" height="10" fill="#84b66f"/>
+
+  <!-- Fence -->
+  <g id="fence">
+    <g fill="#744322">
+      <rect x="58" y="322" width="16" height="128" rx="3"/>
+      <rect x="238" y="322" width="16" height="128" rx="3"/>
+      <rect x="418" y="322" width="16" height="128" rx="3"/>
+      <rect x="598" y="322" width="16" height="128" rx="3"/>
+      <rect x="778" y="322" width="16" height="128" rx="3"/>
+    </g>
+
+    <rect x="0" y="328" width="900" height="15" rx="5" fill="url(#wood)"/>
+    <rect x="0" y="386" width="900" height="13" rx="5" fill="url(#wood)"/>
+    <rect x="0" y="328" width="900" height="4" rx="2" fill="#d39a64" opacity="0.55"/>
+    <rect x="0" y="386" width="900" height="3" rx="2" fill="#d39a64" opacity="0.40"/>
+  </g>
+
+  <!-- Cat -->
+  <g id="cat">
+    <!-- Walk across screen -->
+    <animateTransform attributeName="transform" type="translate" values="-190 0;1040 0" dur="11s" repeatCount="indefinite"/>
+
+    <!-- Shadow -->
+    <ellipse cx="78" cy="329" rx="64" ry="5" fill="#32190a" opacity="0.22">
+      <animate attributeName="rx" values="58;70;58" dur="0.8s" repeatCount="indefinite"/>
+    </ellipse>
+
+    <!-- Tail -->
+    <g transform="translate(20,282)">
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-16;12;-16" dur="1.8s" repeatCount="indefinite"/>
+        <path d="M0 0 C -22 -2 -38 -22 -36 -50" fill="none" stroke="#ef9d4c" stroke-width="11" stroke-linecap="round"/>
+        <path d="M0 0 C -22 -2 -38 -22 -36 -50" fill="none" stroke="#c87833" stroke-width="11" stroke-linecap="round" stroke-dasharray="8 14" opacity="0.55"/>
+      </g>
+    </g>
+
+    <!-- Far legs -->
+    <g transform="translate(44,291)">
+      <line x1="0" y1="0" x2="-2" y2="35" stroke="#c87833" stroke-width="11" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="rotate" values="-26;24;-26" dur="0.8s" begin="-0.4s" repeatCount="indefinite"/>
+      </line>
+    </g>
+    <g transform="translate(104,291)">
+      <line x1="0" y1="0" x2="3" y2="35" stroke="#c87833" stroke-width="11" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="rotate" values="24;-26;24" dur="0.8s" begin="-0.4s" repeatCount="indefinite"/>
+      </line>
+    </g>
+
+    <!-- Body bob -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0;0 -2;0 0" dur="0.8s" repeatCount="indefinite"/>
+
+      <!-- Body -->
+      <rect x="21" y="248" width="97" height="50" rx="25" fill="url(#catBody)" stroke="#c87833" stroke-width="2"/>
+
+      <!-- Stripes -->
+      <g stroke="#c87833" stroke-width="6" fill="none" opacity="0.55" stroke-linecap="round">
+        <path d="M41 249 Q48 266 41 296"/>
+        <path d="M61 247 Q68 264 61 297"/>
+        <path d="M81 247 Q88 264 81 297"/>
+      </g>
+
+      <!-- Soft belly -->
+      <path d="M36 286 Q68 302 108 288" fill="#ffd9b4" opacity="0.45" stroke="none"/>
+
+      <!-- Head -->
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-2;2;-2" dur="1.8s" begin="-0.15s" repeatCount="indefinite"/>
+
+        <!-- Ears -->
+        <g transform="translate(99,224)">
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="0;-18;0;0;0" keyTimes="0;0.05;0.10;0.7;1" dur="3.1s" begin="0.2s" repeatCount="indefinite"/>
+            <path d="M0 0 L6 -27 L20 4 Z" fill="#f0a35a" stroke="#c87833" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M5 -3 L9 -19 L16 -2 Z" fill="#ff9aa8"/>
+          </g>
+        </g>
+
+        <g transform="translate(128,223)">
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="0;14;0;0;0" keyTimes="0;0.05;0.10;0.65;1" dur="2.7s" begin="1.2s" repeatCount="indefinite"/>
+            <path d="M0 0 L16 -24 L20 8 Z" fill="#f0a35a" stroke="#c87833" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M5 -2 L14 -17 L17 -1 Z" fill="#ff9aa8"/>
+          </g>
+        </g>
+
+        <!-- Head shape -->
+        <circle cx="112" cy="245" r="30" fill="url(#catBody)" stroke="#c87833" stroke-width="2"/>
+        <path d="M124 258 q14 -3 17 -14 q10 18 -6 28" fill="#ffd9b4" opacity="0.65" stroke="none"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="127" cy="253" rx="12" ry="8" fill="#ffe6cc"/>
+
+        <!-- Nose -->
+        <path d="M130 248 l6 3 l-6 3 z" fill="#e46a72"/>
+        <path d="M132 252 v4" stroke="#8b5a33" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M132 256 q-5 4 -9 0" fill="none" stroke="#8b5a33" stroke-width="1.6" stroke-linecap="round"/>
+
+        <!-- Eye -->
+        <g transform="translate(117,241)">
+          <g>
+            <animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 0.1;1 1;1 1" keyTimes="0;0.46;0.49;0.52;1" dur="4.3s" repeatCount="indefinite"/>
+            <ellipse rx="5.3" ry="5.3" fill="#241a12"/>
+            <ellipse cx="-1.7" cy="-1.7" rx="1.3" ry="1.3" fill="#ffffff"/>
+          </g>
+        </g>
+
+        <!-- Whiskers -->
+        <g stroke="#ffffff" stroke-width="1.25" opacity="0.78" stroke-linecap="round">
+          <path d="M134 253 l20 -5"/>
+          <path d="M134 256 l21 1"/>
+          <path d="M134 259 l19 7"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- Near legs -->
+    <g transform="translate(46,293)">
+      <line x1="0" y1="0" x2="-3" y2="35" stroke="#f0a35a" stroke-width="12" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="rotate" values="30;-28;30" dur="0.8s" begin="-0.2s" repeatCount="indefinite"/>
+      </line>
+    </g>
+    <g transform="translate(105,293)">
+      <line x1="0" y1="0" x2="3" y2="35" stroke="#f0a35a" stroke-width="12" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="rotate" values="-28;30;-28" dur="0.8s" begin="-0.2s" repeatCount="indefinite"/>
+      </line>
+    </g>
+  </g>
+</svg>

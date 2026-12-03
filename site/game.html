@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Cat on a Fence — the Game</title>
+<style>
+  :root { color-scheme: dark; --ink:#e8e8f0; --dim:#8a91a8; --hot:#ffd75e; --bad:#ff6b7d; --good:#7dffa8; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html,body { height:100%; }
+  body { margin:0; background:#0d0d13; color:var(--ink);
+         font:14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+  #wrap { position:relative; width:min(96vw, 1100px); aspect-ratio: 16/9; max-height: 92vh; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block;
+           background:#151527; border-radius:10px; image-rendering: pixelated; }
+  .hud { position:absolute; top:0; left:0; right:0; display:flex; gap:14px; align-items:center;
+         padding:10px 14px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; pointer-events:none; }
+  .hud b { color:var(--hot); font-weight:700; }
+  .hud .right { margin-left:auto; display:flex; gap:12px; align-items:center; }
+  .pill { border:1px solid #2a2a3a; background:#16161fdd; border-radius:999px; padding:3px 10px; }
+  .pill.auto { color:#baff6e; border-color:#465a2e; }
+  .pill.auto.off { color:var(--dim); border-color:#2a2a3a; }
+  .hearts svg { width:16px; height:16px; vertical-align:-3px; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+             gap:14px; background:#0d0d13cc; border-radius:10px; text-align:center; padding:20px; }
+  .overlay h1 { font-size: clamp(20px, 3.4vw, 34px); margin:0; letter-spacing:.12em; text-transform:uppercase; }
+  .overlay p { color:var(--dim); margin:0; max-width: 60ch; }
+  .overlay .keys { color:#aab; font-size:12px; }
+  .overlay .keys kbd { border:1px solid #3a3a4d; border-bottom-width:2px; border-radius:5px; padding:1px 7px; background:#1a1a28; }
+  button.big { font:inherit; text-transform:uppercase; letter-spacing:.1em; cursor:pointer;
+               border:1px solid #3a3a55; background:#20203a; color:var(--hot); border-radius:8px; padding:10px 22px; }
+  button.big:hover { background:#2a2a4a; }
+  .touch { position:absolute; bottom:10px; left:0; right:0; display:none; justify-content:space-between; padding:0 14px; }
+  .touch button { width:86px; height:60px; border-radius:12px; border:1px solid #3a3a55; background:#1a1a2ecc; color:var(--ink); font:inherit; font-size:12px; }
+  @media (pointer: coarse) { .touch { display:flex; } }
+  .credit { color:#555c72; font-size:11px; margin-top:8px; letter-spacing:.06em; }
+  .credit a { color:#8ea2ff; text-decoration:none; }
+  .picker-label { color:#555c72; font-size:11px; letter-spacing:.25em; margin:10px 0 4px; }
+  .picker { display:flex; gap:10px; justify-content:center; margin:2px 0 10px; }
+  .pick { font:inherit; cursor:pointer; border:1px solid #3a3a4d; background:#151524; color:var(--ink);
+          border-radius:8px; padding:8px 14px; display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.12em; }
+  .pick:hover { border-color:#5a5a7d; }
+  .pick .dot { width:16px; height:16px; border-radius:50%; display:inline-block; }
+  .pick.sel { border-color:var(--hot); color:var(--hot); box-shadow:0 0 0 1px var(--hot) inset; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="1280" height="720"></canvas>
+
+  <div class="hud">
+    <span>SCORE <b id="score">0</b></span>
+    <span>HI <b id="hiscore">0</b></span>
+    <span>STAGE <b id="stage">1</b></span>
+    <span id="combo" class="pill" style="display:none">COMBO ×1</span>
+    <span class="right">
+      <span class="hearts" id="hearts"></span>
+      <span>LIVES <b id="lives">3</b></span>
+      <span class="pill auto" id="autopill">AUTOPILOT</span>
+      <span class="pill" id="catbadge"></span>
+      <span class="pill" id="soundpill">♪ ON</span>
+    </span>
+  </div>
+
+  <div class="overlay" id="menu">
+    <h1>Cat on a Fence</h1>
+    <p>Walk the rail. <b>Jump</b> or <b>pounce</b> the incoming horde — mice, rats, squirrels, birds, and the occasional hawk. Autopilot is on; take over any time.</p>
+    <p class="keys"><kbd>←</kbd><kbd>→</kbd> move · <kbd>Space</kbd>/<kbd>↑</kbd> jump · <kbd>X</kbd>/<kbd>J</kbd> pounce · <kbd>↓</kbd> duck · <kbd>Q</kbd> autopilot · <kbd>M</kbd> mute · <kbd>P</kbd> pause</p>
+    <p class="picker-label">CHOOSE YOUR CAT · 1 2 3 · the cat on the fence behind this menu previews live</p>
+    <div class="picker" id="picker">
+      <button class="pick" data-skin="red"><span class="dot" style="background:#c8502e"></span>Red</button>
+      <button class="pick" data-skin="black"><span class="dot" style="background:#23232e"></span>Black</button>
+      <button class="pick" data-skin="gray"><span class="dot" style="background:#7f8595"></span>Gray</button>
+    </div>
+    <button class="big" id="btn-start">Play (keep autopilot)</button>
+    <button class="big" id="btn-start-human" style="background:#151524">Play with control</button>
+  </div>
+
+  <div class="overlay" id="gameover" style="display:none">
+    <h1 style="color:var(--bad)">Game Over</h1>
+    <p>Score <b id="final-score">0</b> · Stage <b id="final-stage">1</b> · Best <b id="final-hi">0</b></p>
+    <button class="big" id="btn-retry">Run it back (R)</button>
+  </div>
+
+  <div class="touch">
+    <button id="t-left">◀</button>
+    <button id="t-pounce">POUNCE</button>
+    <button id="t-jump">JUMP</button>
+    <button id="t-right">▶</button>
+  </div>
+</div>
+<p class="credit">after Digital Spaceport's <a href="https://digitalspaceport.com/about/testing-local-llms/">“create an svg of a cat walking on a fence”</a> · skynet fleet</p>
+
+<script>
+"use strict";
+/* ============================================================
+   CAT ON A FENCE — side-scroller
+   world scroll + parallax, cat (player OR autopilot), enemies:
+   mouse / rat / squirrel / bird / hawk, stomp + pounce combat,
+   combo scoring, hearts, lives, stage ramp, WebAudio MIDI-style
+   synth soundtrack (chord-loop bass/arp/lead/drums) + SFX.
+   ============================================================ */
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const W = cv.width, H = cv.height;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- tuning ---------- */
+const RAIL_Y = 470;            // fence rail top (cat feet line)
+const CAT_X = 240;             // cat anchor x (rail moves under it)
+const GRAV = 2400, JUMP_V = -940, POUNCE_VX = 640, POUNCE_VY = 520;
+const STAGE_LEN = 18;          // seconds per stage
+const WORLD_SPEED = [220, 520];// px/s at stage 1 → cap
+const SPAWN_INT = [2.2, 0.95]; // seconds at stage 1 → cap
+
+const ENEMIES = {
+  mouse:    { w:26, h:16, hp:1, pts:10, rail:true,  spd:[110,170], label:"mouse" },
+  rat:      { w:40, h:24, hp:1, pts:15, rail:true,  spd:[160,240], label:"rat" },
+  squirrel: { w:36, h:32, hp:1, pts:25, rail:true,  spd:[220,320], label:"squirrel" },
+  bird:     { w:38, h:26, hp:1, pts:20, rail:false, spd:[170,260], label:"bird" },
+  hawk:     { w:74, h:44, hp:2, pts:50, rail:false, spd:[380,480], label:"hawk" },
+};
+// stage → which types may spawn (weighted)
+function spawnTable(stage){
+  const t = [["mouse",30]];
+  if (stage >= 2) t.push(["bird",26]);
+  if (stage >= 3) t.push(["rat",22]);
+  if (stage >= 4) t.push(["squirrel",16]);
+  if (stage >= 5) t.push(["hawk",9]);
+  if (stage >= 6) t[0][1] = 22;            // mice thin out
+  return t;
+}
+function wpick(table){
+  let sum = table.reduce((a,[,w])=>a+w,0), r = Math.random()*sum;
+  for (const [k,w] of table){ if ((r -= w) <= 0) return k; }
+  return table[0][0];
+}
+
+/* ---------- state ---------- */
+const S = { MENU:0, PLAY:1, OVER:2 };
+let state = S.MENU, paused = false;
+let score = 0, hiscore = +(localStorage.cotf_hi || 0), combo = 0, comboT = 0;
+let hpMax = 3, hp = 3, lives = 3, invuln = 0;
+let stage = 1, stageT = 0, spawnT = 1.2, trickleT = 0;
+let autopilot = true, banner = null, bannerT = 0, shake = 0, flash = 0;
+let scroll = 0, tGlobal = 0;
+
+const cat = { x:CAT_X, y:RAIL_Y, vx:0, vy:0, dir:1, onRail:true, jumping:false,
+              pouncing:false, ducking:false, walkT:0, dead:false, aiT:0, aiMode:"idle" };
+let ents = [], parts = [], pops = [];   // enemies, particles, score popups
+
+const keys = {};
+const el = id => document.getElementById(id);
+const $score = el("score"), $hi = el("hiscore"), $stage = el("stage"),
+      $combo = el("combo"), $lives = el("lives"), $hearts = el("hearts"),
+      $autopill = el("autopill"), $soundpill = el("soundpill");
+
+/* ---------- hearts (inline SVG hearts, no emoji) ---------- */
+const HEART = '<svg viewBox="0 0 24 24"><path fill="{C}" d="M12 21C7 16.5 3 13 3 8.8 3 6 5.2 4 7.8 4c1.7 0 3.2.9 4.2 2.3C13 4.9 14.5 4 16.2 4 18.8 4 21 6 21 8.8c0 4.2-4 7.7-9 12.2z"/></svg>';
+function drawHearts(){
+  $hearts.innerHTML = Array.from({length:hpMax}, (_,i)=>
+    HEART.replace("{C}", i < hp ? "#ff6b7d" : "#33334a")).join("");
+}
+
+/* ================= AUDIO — MIDI-style synth ================= */
+const AU = {
+  ctx:null, on:true, next:0, step:0, timer:null,
+  bpm:96, vol:0.22, musGain:null, sfxGain:null,
+  init(){
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.ctx = new AC();
+    this.musGain = this.ctx.createGain(); this.musGain.gain.value = this.vol;
+    this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.5;
+    this.musGain.connect(this.ctx.destination); this.sfxGain.connect(this.ctx.destination);
+    this.next = this.ctx.currentTime + 0.06;
+    this.timer = setInterval(()=>this.sched(), 25);
+  },
+  resume(){ if (this.ctx && this.ctx.state === "suspended") this.ctx.resume(); },
+  // chord loop: Am F C G (classic arcade loop), 16th grid
+  // midi helpers
+  f(m){ return 440 * Math.pow(2,(m-69)/12); },
+  tone(m, t, dur, type="square", gain=0.2, dest){
+    const c=this.ctx, o=c.createOscillator(), g=c.createGain();
+    o.type=type; o.frequency.value=this.f(m);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gain,t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(dest||this.musGain); o.start(t); o.stop(t+dur+0.02);
+  },
+  noise(t, dur, gain=0.12, hp=6000){
+    const c=this.ctx, b=c.createBuffer(1, c.sampleRate*dur, c.sampleRate), d=b.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    const s=c.createBufferSource(); s.buffer=b;
+    const f=c.createBiquadFilter(); f.type="highpass"; f.frequency.value=hp;
+    const g=c.createGain(); g.gain.setValueAtTime(gain,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    s.connect(f); f.connect(g); g.connect(this.musGain); s.start(t); s.stop(t+dur);
+  },
+  kick(t){
+    const c=this.ctx, o=c.createOscillator(), g=c.createGain();
+    o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(40,t+0.12);
+    g.gain.setValueAtTime(0.5,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+    o.connect(g); g.connect(this.musGain); o.start(t); o.stop(t+0.2);
+  },
+  // patterns (MIDI): roots Am F C G → 45 41 36 43; minor-pent arps per chord
+  CHORDS: [
+    { root:45, arp:[69,72,76,79] },   // Am
+    { root:41, arp:[69,72,77,81] },   // F
+    { root:36, arp:[67,72,76,79] },   // C
+    { root:43, arp:[67,71,74,79] },   // G
+  ],
+  LEAD: [69,,76,,72,,69,,67,,69,,71,72,,74, 69,,76,,79,,76,,72,,71,,67,,,,,,], // 2 bars feel
+  sched(){
+    if (!this.ctx || !this.on || state === S.MENU) return;
+    const spb = 60/this.bpm/4;               // 16th duration
+    while (this.next < this.ctx.currentTime + 0.12){
+      const st = this.step, t = this.next;
+      const chord = this.CHORDS[Math.floor(st/16) % 4];
+      const s16 = st % 16;
+      // bass: root 8ths
+      if (s16 % 2 === 0) this.tone(chord.root + (s16===14?12:0), t, 0.16, "triangle", 0.30);
+      // arp: 16ths
+      this.tone(chord.arp[st % 4], t, 0.09, "square", 0.10);
+      // hats every 16th (accent on off-beats)
+      if (!REDUCED) this.noise(t, 0.03, s16 % 4 === 2 ? 0.09 : 0.05);
+      // drums
+      if (s16 === 0 || s16 === 10) this.kick(t);
+      if (s16 === 4 || s16 === 12) this.noise(t, 0.09, 0.16, 1800); // snare-ish
+      // lead melody (player mode only, softer in autopilot)
+      const lead = this.LEAD[st % this.LEAD.length];
+      if (lead && state === S.PLAY) this.tone(lead, t, 0.14, "square", autopilot ? 0.07 : 0.13);
+      this.next += spb; this.step++;
+    }
+  },
+  sfx(kind){
+    if (!this.ctx || !this.on) return;
+    const t = this.ctx.currentTime;
+    const seq = {
+      jump:   [[72,"square",0.07],[79,"square",0.07]],
+      pounce: [[64,"sawtooth",0.06],[55,"sawtooth",0.09]],
+      stomp:  [[57,"square",0.05],[61,"square",0.05],[64,"square",0.08]],
+      hurt:   [[50,"sawtooth",0.12],[43,"sawtooth",0.16]],
+      point:  [[88,"square",0.05]],
+      die:    [[69,"square",0.2],[65,"square",0.2],[62,"square",0.2],[57,"square",0.35]],
+    }[kind];
+    let tt = t;
+    for (const [m,type,d] of seq){ this.tone(m, tt, d, type, 0.28, this.sfxGain); tt += d*0.8; }
+  },
+};
+
+/* ================= sprites (canvas paths, per-frame) ================= */
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+
+/* character skins — red / black / gray (choice persists) */
+const SKINS = {
+  red:   { name:"RED",    body:"#c8502e", stripe:"#9c3a20", eye:"#ffd75e", ear:"#f0a0a0", earIn:"#e0716b" },
+  black: { name:"BLACK",  body:"#23232e", stripe:"#3a3a4a", eye:"#b8ff6e", ear:"#3a3a4d", earIn:"#e88ba0" },
+  gray:  { name:"GRAY",   body:"#7f8595", stripe:"#565c6c", eye:"#b8ff6e", ear:"#8f95a5", earIn:"#e8a8b8" },
+};
+let skinKey = localStorage.cotf_skin;
+if (!SKINS[skinKey]) skinKey = "black";
+let skin = SKINS[skinKey];
+
+const SPR = {
+  cat(cx, cy, dir, o){ // cy = feet line; o = pose opts
+    const s = 1.05, f = dir;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(f*s, s);
+    ctx.fillStyle = skin.body;
+    // body
+    ctx.beginPath(); ctx.ellipse(-8, -34, 44, 21, 0, 0, 7); ctx.fill();
+    // tail (S-curve, animated)
+    const tw = Math.sin(tGlobal*6)*6;
+    ctx.strokeStyle = skin.body; ctx.lineWidth = 9; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-46,-36);
+    ctx.quadraticCurveTo(-74,-46+tw, -80,-72+tw*1.4); ctx.stroke();
+    // head
+    ctx.beginPath(); ctx.arc(40, -52, 16.5, 0, 7); ctx.fill();
+    // ears
+    ctx.beginPath(); ctx.moveTo(30,-62); ctx.lineTo(33,-80); ctx.lineTo(42,-66); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(44,-66); ctx.lineTo(51,-79); ctx.lineTo(55,-61); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = skin.earIn;
+    ctx.beginPath(); ctx.moveTo(33.5,-64); ctx.lineTo(34.5,-74); ctx.lineTo(39.5,-64.5); ctx.closePath(); ctx.fill();
+    // face
+    ctx.fillStyle = skin.eye; ctx.beginPath(); ctx.arc(46,-54,3.4,0,7); ctx.fill();
+    ctx.fillStyle = "#0c0c12"; ctx.beginPath(); ctx.arc(46.8,-54,1.5,0,7); ctx.fill();
+    ctx.strokeStyle = "#cfd6e4"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(50,-48); ctx.lineTo(62,-50); ctx.moveTo(50,-46); ctx.lineTo(62,-45); ctx.stroke();
+    // legs (walk cycle)
+    const ph = o.ph ?? Math.sin(cat.walkT*11);
+    ctx.strokeStyle = skin.body; ctx.lineWidth = 7;
+    const L = o.stretch ? 34 : 26; // stretch when jumping
+    const legY = -12;
+    ctx.beginPath(); ctx.moveTo(-24,legY); ctx.lineTo(-24+(o.jump?-10:ph*11), legY+L+(o.jump?-8:0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14,legY); ctx.lineTo(14+(o.jump?12:-ph*11), legY+L+(o.jump?-8:0)); ctx.stroke();
+    if (!o.jump){
+      ctx.beginPath(); ctx.moveTo(-14,legY); ctx.lineTo(-14+ph*8, legY+26); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(24,legY); ctx.lineTo(24-ph*8, legY+26); ctx.stroke();
+    }
+    // tabby stripes
+    ctx.strokeStyle = skin.stripe; ctx.lineWidth = 3;
+    for (let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(-28+i*11,-52); ctx.lineTo(-24+i*11,-42); ctx.stroke(); }
+    ctx.restore();
+  },
+  bird(e){
+    const flap = Math.sin(tGlobal*16 + e.seed*7);
+    ctx.save(); ctx.translate(e.x, e.y);
+    ctx.fillStyle = e.kind==="hawk" ? "#6b4a3a" : "#5a7bd8";
+    ctx.beginPath(); ctx.ellipse(0,0, e.w/2, e.h/2.6, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-2,-2); ctx.lineTo(-e.w*0.62, -e.h*0.5*flap*1.4); ctx.lineTo(-e.w*0.25, 2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-2,-2); ctx.lineTo(-e.w*0.62, e.h*0.5*flap*1.4); ctx.lineTo(-e.w*0.25, 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#e8e8f0"; ctx.beginPath(); ctx.arc(e.w/2.6, -e.h*0.18, 3.4, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffb26b";
+    ctx.beginPath(); ctx.moveTo(e.w/2.1, -e.h*0.18); ctx.lineTo(e.w/1.6, -e.h*0.05); ctx.lineTo(e.w/2.1, 0); ctx.closePath(); ctx.fill();
+    if (e.kind === "hawk"){ ctx.fillStyle="#ffd75e"; ctx.beginPath(); ctx.arc(e.w/2.6,-e.h*0.18,1.6,0,7); ctx.fill(); }
+    ctx.restore();
+  },
+  rodent(e){ // mouse / rat / squirrel on the rail
+    const c1 = e.kind==="squirrel" ? "#b06a3a" : e.kind==="rat" ? "#7a7a88" : "#9a9ab0";
+    const c2 = e.kind==="squirrel" ? "#8a4f28" : "#55555f";
+    const sq = e.kind==="squirrel";
+    ctx.save(); ctx.translate(e.x, e.y);
+    const sc = e.kind==="mouse" ? 0.72 : e.kind==="rat" ? 1 : 1.05;
+    ctx.scale(sc, sc);
+    // body
+    ctx.fillStyle = c1;
+    ctx.beginPath(); ctx.ellipse(0,-12, e.w/2, e.h/2.6, 0, 0, 7); ctx.fill();
+    // head
+    ctx.beginPath(); ctx.arc(e.w/2.4, -16, 7.5, 0, 7); ctx.fill();
+    // ear
+    ctx.beginPath(); ctx.arc(e.w/2.6, -23, 3.4, 0, 7); ctx.fill();
+    // eye
+    ctx.fillStyle = "#14141c"; ctx.beginPath(); ctx.arc(e.w/2.9, -17, 1.6, 0, 7); ctx.fill();
+    // tail
+    ctx.strokeStyle = c2; ctx.lineWidth = sq ? 8 : 4.5; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(-e.w/2, -12);
+    if (sq){ ctx.quadraticCurveTo(-e.w*0.9, -30+Math.sin(tGlobal*9+e.seed)*4, -e.w*0.7, -44); }
+    else { ctx.quadraticCurveTo(-e.w*0.85, -20, -e.w*0.95, -30); }
+    ctx.stroke();
+    // legs
+    ctx.strokeStyle = c2; ctx.lineWidth = 3.2;
+    const ph = Math.sin(tGlobal*14 + e.seed*5)*4;
+    ctx.beginPath(); ctx.moveTo(-8,-4); ctx.lineTo(-8+ph, 0); ctx.moveTo(8,-4); ctx.lineTo(8-ph, 0); ctx.stroke();
+    if (e.flash){ ctx.globalAlpha=0.55; ctx.fillStyle="#fff"; ctx.beginPath(); ctx.ellipse(0,-12,e.w/2,e.h/2.4,0,0,7); ctx.fill(); }
+    ctx.restore();
+  },
+};
+
+/* ================= entities ================= */
+function spawn(){
+  const kind = wpick(spawnTable(stage));
+  const base = ENEMIES[kind];
+  const [s0,s1] = base.spd;
+  const spd = (s0 + Math.random()*(s1-s0)) * (0.9 + Math.min(stage,10)*0.055);
+  const e = { kind, w:base.w, h:base.h, hp:base.hp, pts:base.pts,
+              x:W+60, vx:-spd, seed:Math.random()*10, flash:0, state:"move", t:0 };
+  if (base.rail){ e.y = RAIL_Y; }
+  else {
+    e.y = kind==="hawk" ? 250 + Math.random()*150 : 375 + Math.random()*35;
+    e.bob = 26 + Math.random()*22;
+    e.diveT = 0;
+  }
+  ents.push(e);
+}
+
+function spawnAI(){
+  // simple upcoming-threat detector for autopilot
+  const near = ents.filter(e => e.x - cat.x < 320 && e.x > cat.x - 60)
+                   .sort((a,b)=>a.x-b.x)[0];
+  if (!near) return null;
+  return near;
+}
+
+function updateCat(dt){
+  const c = cat;
+  // input
+  let mv = 0;
+  if (!autopilot && state === S.PLAY){
+    if (keys.ArrowLeft || keys.a || keys.A) mv -= 1;
+    if (keys.ArrowRight || keys.d || keys.D) mv += 1;
+    c.ducking = !!keys.ArrowDown || !!keys.s;
+    if ((keys[" "] || keys.ArrowUp || keys.w) && c.onRail && !c.jumping){ doJump(); }
+    if ((keys.x || keys.X || keys.j || keys.J) && !c.pouncing && invuln<=0){ doPounce(); }
+  } else {
+    // ---- AUTOPILOT ----
+    c.aiT -= dt;
+    const threat = spawnAI();
+    const ahead = threat ? threat.x - c.x : 9999;
+    if (c.aiT <= 0 && !c.pouncing){
+      c.aiT = 0.10 + Math.random()*0.10;
+      if (!threat){
+        c.ducking = false;
+        c.aiMode = Math.random()<0.10 && c.onRail ? "wander" : "idle";
+      } else if (ENEMIES[threat.kind].rail){
+        // ground enemy: hop over it — airborne cat has no hitbox, and the
+        // falling stomp kills whatever is underneath
+        if (c.onRail && ahead < 250 && ahead > 30){ doJump(); c.aiMode = "hop"; }
+        else { c.ducking = false; c.aiMode = "track"; }
+      } else {
+        // bird / hawk
+        if (threat.kind === "hawk" && threat.state === "aim" && c.onRail){ doJump(); c.aiMode = "evade"; }
+        else if (c.onRail && threat.state === "dive"){ c.ducking = true; c.aiMode = "duck"; }
+        else if (c.onRail && threat.y > 340 && ahead < 230 && ahead > 30 && !c.pouncing){ doPounce(); c.aiMode = "pounce"; }
+        else { c.ducking = false; c.aiMode = "track"; }
+      }
+    }
+    if (c.aiMode === "wander" && c.onRail){ mv = Math.sin(tGlobal*0.8) > 0 ? 1 : -1; }
+    // opportunistic stomp while falling
+    if (!c.onRail && c.vy > 0){
+      const under = ents.find(e => Math.abs(e.x - c.x) < e.w*0.8 && (e.y - c.y) < 170 && (e.y - c.y) > -30);
+      if (under) c.pouncing = true;
+    }
+  }
+  // movement physics
+  c.vx = mv * 260;
+  c.x = Math.max(90, Math.min(W-140, c.x + c.vx*dt));
+  c.dir = c.vx !== 0 ? Math.sign(c.vx) : (autopilot ? 1 : c.dir);
+  if (!c.onRail){
+    c.vy += GRAV*dt;
+    if (c.pouncing) c.x += POUNCE_VX*0.4*dt*c.dir;
+    c.y += c.vy*dt;
+    if (c.y >= RAIL_Y){
+      c.y = RAIL_Y; c.onRail = true; c.jumping = false; c.pouncing = false; c.vy = 0;
+    }
+  }
+  c.walkT += dt * (Math.abs(c.vx) > 10 ? 1 : 0.2);
+}
+
+function doJump(){ cat.onRail = false; cat.jumping = true; cat.vy = JUMP_V; AU.sfx("jump"); }
+function doPounce(){
+  cat.pouncing = true;
+  if (cat.onRail){ cat.onRail = false; cat.jumping = true; cat.vy = -POUNCE_VY*0.75; }
+  AU.sfx("pounce");
+}
+
+function hitEnemy(e, stomp){
+  e.hp--;
+  e.flash = 0.12;
+  if (e.hp <= 0){
+    combo = Math.min(combo+1, 9); comboT = 2.4;
+    const gain = e.pts * combo;
+    score += gain;
+    pops.push({ x:e.x, y:e.y-e.h, txt:"+"+gain + (combo>1?" ×"+combo:""), t:1, c: combo>2?"#ffd75e":"#baff6e" });
+    for (let i=0;i<10;i++) parts.push({ x:e.x, y:e.y-e.h/2, vx:(Math.random()-0.5)*260,
+      vy:-Math.random()*220, g:900, t:0.6+Math.random()*0.3, c: e.kind==="hawk"?"#6b4a3a":"#8a91a8" });
+    ents.splice(ents.indexOf(e),1);
+    AU.sfx("stomp"); if (combo>2) AU.sfx("point");
+    if (stomp && !cat.onRail){ cat.vy = JUMP_V*0.62; } // bounce
+  }
+}
+
+function hurtCat(){
+  if (invuln > 0 || state !== S.PLAY) return;
+  hp--; invuln = 1.3; combo = 0;
+  shake = REDUCED ? 0 : 12; flash = 0.35;
+  AU.sfx("hurt");
+  drawHearts();
+  if (hp <= 0){
+    lives--; $lives.textContent = lives;
+    if (lives <= 0){ gameOver(); }
+    else {
+      hp = hpMax; drawHearts(); invuln = 2.2;
+      banner = "LIFE LOST — " + lives + " LEFT"; bannerT = 2;
+      cat.y = RAIL_Y; cat.onRail = true; cat.pouncing = false;
+    }
+  }
+}
+
+function gameOver(){
+  state = S.OVER; AU.sfx("die");
+  hiscore = Math.max(hiscore, score); localStorage.cotf_hi = hiscore;
+  el("final-score").textContent = score;
+  el("final-stage").textContent = stage;
+  el("final-hi").textContent = hiscore;
+  el("gameover").style.display = "flex";
+}
+
+/* ================= world render ================= */
+const stars = Array.from({length:70},()=>({x:Math.random()*W, y:Math.random()*330, r:Math.random()*1.6+0.4, tw:Math.random()*6}));
+const hills = Array.from({length:9},(_,i)=>({x:i*180-100, w:220+Math.random()*160, h:90+Math.random()*70}));
+const tufts = Array.from({length:60},()=>({x:Math.random()*1600, h:8+Math.random()*14, lean:Math.random()*8-4}));
+
+function drawWorld(){
+  // sky
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#0e0e1c"); g.addColorStop(0.55,"#1a1630"); g.addColorStop(0.8,"#3a2450"); g.addColorStop(1,"#5a3060");
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  // stars
+  for (const s of stars){
+    const a = 0.4 + 0.6*Math.abs(Math.sin(tGlobal*1.4 + s.tw));
+    ctx.fillStyle = `rgba(240,240,255,${a*0.8})`;
+    ctx.fillRect(((s.x - scroll*0.1) % W + W) % W, s.y, s.r, s.r);
+  }
+  // moon
+  ctx.fillStyle = "#f2e6b8"; ctx.beginPath(); ctx.arc(W-190, 130, 62, 0, 7); ctx.fill();
+  ctx.fillStyle = "#d8c88e";
+  ctx.beginPath(); ctx.arc(W-206, 116, 12, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(W-176, 148, 8, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(W-186, 122, 6, 0, 7); ctx.fill();
+  ctx.fillStyle = "rgba(242,230,184,0.07)"; ctx.beginPath(); ctx.arc(W-190, 130, 96, 0, 7); ctx.fill();
+  // hills (parallax 0.35)
+  ctx.fillStyle = "#241a38";
+  for (const h of hills){
+    const hx = ((h.x - scroll*0.35) % (W+400) + (W+400)) % (W+400) - 200;
+    ctx.beginPath(); ctx.ellipse(hx, RAIL_Y+40, h.w, h.h, 0, Math.PI, 0); ctx.fill();
+  }
+  // ground
+  ctx.fillStyle = "#101018"; ctx.fillRect(0, RAIL_Y+64, W, H-RAIL_Y-64);
+  // fence posts (parallax 1 = world speed)
+  const spacing = 172;
+  for (let px = -(scroll % spacing); px < W+spacing; px += spacing){
+    ctx.fillStyle = "#3a2a20"; ctx.fillRect(px, RAIL_Y+8, 15, 148);
+    ctx.fillStyle = "#4a3a2c"; ctx.fillRect(px, RAIL_Y+8, 15, 8);
+  }
+  // rails (two)
+  ctx.fillStyle = "#6a4a30"; ctx.fillRect(0, RAIL_Y, W, 13);
+  ctx.fillStyle = "#8a6440"; ctx.fillRect(0, RAIL_Y, W, 4);
+  ctx.fillStyle = "#54381f"; ctx.fillRect(0, RAIL_Y+30, W, 10);
+  // grass tufts
+  ctx.strokeStyle = "#1c2a18"; ctx.lineWidth = 2;
+  for (const t of tufts){
+    const tx = ((t.x - scroll*1.15) % (W+80) + (W+80)) % (W+80) - 40;
+    ctx.beginPath(); ctx.moveTo(tx, H); ctx.quadraticCurveTo(tx+t.lean, H-14, tx+t.lean*1.6, H-14-t.h); ctx.stroke();
+  }
+}
+
+function drawEnts(){
+  for (const e of ents){
+    if (e.kind === "bird" || e.kind === "hawk") SPR.bird(e);
+    else SPR.rodent(e);
+  }
+  for (const p of parts){
+    ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(p.t,0);
+    ctx.fillRect(p.x-2, p.y-2, 4, 4); ctx.globalAlpha = 1;
+  }
+  ctx.font = "16px ui-monospace, monospace"; ctx.textAlign = "center";
+  for (const p of pops){
+    ctx.globalAlpha = Math.min(1, p.t); ctx.fillStyle = p.c;
+    ctx.fillText(p.txt, p.x, p.y - (1-p.t)*40); ctx.globalAlpha = 1;
+  }
+  ctx.textAlign = "left";
+}
+
+function drawCat(){
+  if (invuln > 0 && Math.floor(tGlobal*14) % 2 === 0) return; // i-frame blink
+  SPR.cat(cat.x, cat.y, cat.dir, {
+    jump: !cat.onRail,
+    ph: Math.sin(cat.walkT*11),
+    stretch: cat.pouncing,
+  });
+  // pounce trail
+  if (cat.pouncing && !REDUCED){
+    ctx.fillStyle = "rgba(255,215,94,0.25)";
+    ctx.beginPath(); ctx.ellipse(cat.x - cat.dir*40, cat.y-30, 30, 12, 0, 0, 7); ctx.fill();
+  }
+}
+
+function drawHawkShadow(){
+  for (const e of ents){
+    if (e.kind === "hawk"){
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      const sy = RAIL_Y + 4;
+      ctx.beginPath(); ctx.ellipse(e.x, sy, 34, 6, 0, 0, 7); ctx.fill();
+      if (e.state === "aim"){ // telegraph ring
+        ctx.strokeStyle = "rgba(255,107,125,0.8)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(e.x, e.y, 44 + Math.sin(tGlobal*18)*6, 0, 7); ctx.stroke();
+      }
+    }
+  }
+}
+
+function bannerDraw(){
+  if (!banner) return;
+  ctx.font = "34px ui-monospace, monospace"; ctx.textAlign="center";
+  ctx.fillStyle = "rgba(13,13,19,0.65)"; ctx.fillRect(0, H*0.3, W, 62);
+  ctx.fillStyle = "#ffd75e"; ctx.fillText(banner, W/2, H*0.3+42);
+  ctx.textAlign = "left";
+}
+
+/* ================= main loop ================= */
+let last = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  let dt = Math.min((now-last)/1000, 0.05); last = now;
+  if (paused || state === S.MENU){ render(); return; }
+  tGlobal += dt;
+
+  if (state === S.PLAY || state === S.OVER){
+    const speed = Math.min(WORLD_SPEED[1], WORLD_SPEED[0] + (stage-1)*34);
+    if (state === S.PLAY) scroll += speed*dt;
+
+    // stage ramp
+    stageT += dt;
+    const ns = Math.floor(stageT/STAGE_LEN)+1;
+    if (ns !== stage){
+      stage = ns; AU.bpm = Math.min(168, 96 + (stage-1)*6);
+      banner = "STAGE " + stage; bannerT = 2;
+    }
+    // spawner
+    spawnT -= dt;
+    const inten = Math.max(SPAWN_INT[1], SPAWN_INT[0] - (stage-1)*0.16);
+    if (spawnT <= 0){ spawn(); if (stage>=6 && Math.random()<0.35) spawn(); spawnT = inten*(0.7+Math.random()*0.6); }
+
+    // score trickle (only while actually playing)
+    trickleT += dt;
+    if (state === S.PLAY && trickleT >= 1){ score += 1; trickleT -= 1; }
+
+    updateCat(dt);
+
+    // combo decay
+    if (comboT > 0){ comboT -= dt; if (comboT <= 0) combo = 0; }
+
+    // entities
+    for (let i=ents.length-1;i>=0;i--){
+      const e = ents[i]; e.t += dt;
+      if (e.flash>0) e.flash -= dt;
+      if (e.kind !== "hawk" || e.state !== "dive") e.x += e.vx*dt;   // own motion
+      if (state === S.PLAY && e.kind !== "hawk") e.x -= speed*dt;    // + world scroll (hawks fly independently)
+      if (e.kind === "bird"){ e.y += Math.sin(tGlobal*3 + e.seed)*30*dt; }
+      if (e.kind === "hawk"){
+        if (e.state === "move" && Math.abs(e.x - cat.x) < 160 && e.t > 1){
+          e.state = "aim"; e.tAim = 0.55 + Math.random()*0.3; e.lockY = cat.y;
+        }
+        if (e.state === "aim"){ e.tAim -= dt; e.vx *= 0.92;
+          if (e.tAim <= 0){ e.state = "dive"; AU.sfx("pounce"); } }
+        else if (e.state === "dive"){
+          e.x += (cat.x - e.x)*2.6*dt; e.y += (RAIL_Y - 20 - e.y)*3.4*dt;
+          if (Math.abs(e.y - (RAIL_Y-20)) < 26 || e.x < -80){ e.state = "recover"; }
+        } else if (e.state === "recover"){ e.y -= 300*dt; e.x -= 60*dt;
+          if (e.y < 140) { e.state = "move"; e.t = 0; } }
+      }
+      if (state === S.PLAY){
+        // collision — cat has NO hitbox while airborne (attacks only), so hawks/ducks work sensibly
+        if (invuln <= 0 && !cat.pouncing && cat.onRail){
+          const cw = 56, ch = cat.ducking ? 24 : 52;
+          const cx0 = cat.x-cw/2, cy0 = cat.y-ch;
+          if (e.x+e.w/2 > cx0 && e.x-e.w/2 < cx0+cw &&
+              e.y > cy0 && e.y-e.h < cy0+ch) hurtCat();
+        }
+        // stomp/pounce kill
+        if (cat.pouncing || !cat.onRail){
+          const kx0 = cat.x-34, kx1 = cat.x+34, ky0 = cat.y-58, ky1 = cat.y+4;
+          if (e.x+e.w/2 > kx0 && e.x-e.w/2 < kx1 && e.y > ky0 && e.y-e.h < ky1) hitEnemy(e, !cat.onRail && cat.vy>0);
+        }
+      }
+      if (e.x < -120){ ents.splice(i,1); }
+    }
+    // particles / pops
+    for (let i=parts.length-1;i>=0;i--){ const p=parts[i];
+      p.vy += p.g*dt; p.x += p.vx*dt; p.y += p.vy*dt; p.t -= dt; if (p.t<=0) parts.splice(i,1); }
+    for (let i=pops.length-1;i>=0;i--){ pops[i].t -= dt*0.9; if (pops[i].t<=0) pops.splice(i,1); }
+
+    if (invuln > 0) invuln -= dt;
+    if (bannerT > 0){ bannerT -= dt; if (bannerT <= 0) banner = null; }
+    if (shake > 0) shake *= 0.86;
+    if (flash > 0) flash -= dt;
+  }
+  render();
+  // HUD sync (cheap)
+  if (tGlobal % 0.1 < 0.02){
+    $score.textContent = score;
+    $stage.textContent = stage;
+    $hi.textContent = Math.max(hiscore, score);
+    $combo.style.display = combo>1 ? "" : "none";
+    if (combo>1) $combo.textContent = "COMBO ×" + combo;
+  }
+}
+
+function render(){
+  ctx.save();
+  if (shake > 0.5) ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
+  drawWorld();
+  drawHawkShadow();
+  drawEnts();
+  if (state !== S.MENU) drawCat();
+  ctx.restore();
+  if (flash > 0){ ctx.fillStyle = `rgba(255,80,100,${flash*0.35})`; ctx.fillRect(0,0,W,H); }
+  bannerDraw();
+}
+
+/* ================= input / control ================= */
+function startGame(auto){
+  score=0; combo=0; hp=hpMax; lives=3; stage=1; stageT=0; spawnT=1.4;
+  ents=[]; parts=[]; pops=[]; invuln=0; scroll=0; trickleT=0;
+  cat.x=CAT_X; cat.y=RAIL_Y; cat.onRail=true; cat.pouncing=false; cat.vy=0; cat.aiMode="idle";
+  autopilot = auto;
+  $lives.textContent = 3; drawHearts(); $autopill.textContent = auto ? "AUTOPILOT" : "MANUAL";
+  $autopill.classList.toggle("off", !auto);
+  el("menu").style.display = "none"; el("gameover").style.display = "none";
+  state = S.PLAY; paused = false;
+  banner = "STAGE 1 — AUTOPILOT " + (auto?"ON":"OFF"); bannerT = 2;
+  AU.init(); AU.resume();
+}
+el("btn-start").onclick = () => startGame(true);
+el("btn-start-human").onclick = () => startGame(false);
+el("btn-retry").onclick = () => startGame(autopilot);
+
+/* ---- cat character select (red/black/gray) ---- */
+function refreshPicker(){
+  document.querySelectorAll(".pick").forEach(b =>
+    b.classList.toggle("sel", b.dataset.skin === skinKey));
+  el("catbadge").innerHTML = '<span class="dot" style="background:' + skin.body + '"></span>' + skin.name + " CAT";
+}
+function setSkin(k, quiet){
+  if (!SKINS[k] || k === skinKey) return;
+  skinKey = k; skin = SKINS[k]; localStorage.cotf_skin = k;
+  refreshPicker();
+  if (state === S.PLAY && !quiet){ banner = skin.name + " CAT SELECTED"; bannerT = 1.2; AU.sfx("point"); }
+}
+document.querySelectorAll(".pick").forEach(b =>
+  b.addEventListener("click", () => { setSkin(b.dataset.skin); AU.init(); AU.resume(); }));
+addEventListener("keydown", e => {
+  if (state === S.MENU || state === S.PLAY){
+    if (e.key === "1") setSkin("red");
+    if (e.key === "2") setSkin("black");
+    if (e.key === "3") setSkin("gray");
+  }
+});
+refreshPicker();
+
+addEventListener("keydown", e => {
+  if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key)) e.preventDefault();
+  keys[e.key] = true;
+  if (state === S.MENU && (e.key===" " || e.key==="Enter")) startGame(true);
+  if (state === S.OVER && (e.key==="r" || e.key==="R")) startGame(autopilot);
+  if (state === S.PLAY){
+    // first gameplay-relevant key = take manual control
+    if (autopilot && ["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," ","x","X","j","J"].includes(e.key)){
+      autopilot = false; $autopill.textContent = "MANUAL"; $autopill.classList.add("off");
+      banner = "MANUAL CONTROL"; bannerT = 1.4;
+    }
+    if (e.key === "q" || e.key === "Q"){
+      autopilot = !autopilot; $autopill.textContent = autopilot ? "AUTOPILOT" : "MANUAL";
+      $autopill.classList.toggle("off", !autopilot);
+    }
+    if (e.key === "p" || e.key === "P"){ paused = !paused; banner = paused ? "PAUSED" : null; }
+    if (e.key === "m" || e.key === "M"){ AU.on = !AU.on; $soundpill.textContent = AU.on ? "♪ ON" : "♪ OFF"; }
+  }
+});
+addEventListener("keyup", e => keys[e.key] = false);
+
+// any pointer/key also unlocks audio autoplay policy
+["pointerdown","keydown"].forEach(ev => addEventListener(ev, () => { AU.init(); AU.resume(); }, { once:false }));
+
+// touch
+function bindTouch(id, key){
+  const b = el(id);
+  const on = e => { e.preventDefault(); keys[key] = true;
+    if (autopilot && state===S.PLAY){ autopilot=false; $autopill.textContent="MANUAL"; $autopill.classList.add("off"); } };
+  const off = e => { e.preventDefault(); keys[key] = false; };
+  b.addEventListener("touchstart", on); b.addEventListener("touchend", off);
+}
+bindTouch("t-left","ArrowLeft"); bindTouch("t-right","ArrowRight");
+bindTouch("t-jump"," "); bindTouch("t-pounce","x");
+
+// click canvas = take control
+cv.addEventListener("pointerdown", () => {
+  if (state===S.PLAY && autopilot){ autopilot=false; $autopill.textContent="MANUAL"; $autopill.classList.add("off"); banner="MANUAL CONTROL"; bannerT=1.4; }
+});
+
+/* boot: live autopilot attract demo runs behind the menu (god-mode cat) */
+drawHearts(); $hi.textContent = hiscore;
+state = S.PLAY; autopilot = true; hp = 99; score = 0; lives = 3;
+el("menu").style.display = "flex";
+$autopill.textContent = "AUTOPILOT";
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
