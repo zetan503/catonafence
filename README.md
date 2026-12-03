@@ -34,9 +34,13 @@ Full comparison grid (static + animated, frozen animation frames):
 
 ![grid](site/ds41-grid.png)
 
-The winning game build — DeepSeek-V4.1-Flash-TF's `ds41-game.html`, one shot, zero console errors over a 150 s autopilot soak (see [game comparison](site/game-compare.html)):
+The winning game build (October round) — DeepSeek-V4.1-Flash-TF's `ds41-game.html`, one shot, zero console errors over a 150 s autopilot soak (see [game comparison](site/game-compare.html)):
 
 Play it live: **[site/ds41-game.html](https://zetan503.github.io/catonafence/ds41-game.html)** or any of the entries below.
+
+December high-score build — qwen3.8-flash-next rerun of the same prompt, [game.html](game.html):
+
+![qwen-dec menu](site/qwen-dec-menu.png) ![qwen-dec play](site/qwen-dec-play.png)
 
 ## Results
 
@@ -62,7 +66,12 @@ Soak protocol: headless Chromium, autopilot on, 150 s, shape-agnostic DOM + glob
 | hand-built baseline | — | — | 0 | 1,019 pts · stage 7 | reference |
 | GLM-5.3-Flash ([play](site/glm-game.html)) | 97,373 | 605 s | 0 | 2,400 pts · stage 6 | complete, playable |
 | qwen3.8-flash-next ([play](site/spark-game.html)) | — | — | fatal at boot | DNF | ~90% rendered, 8/10 art, `ReferenceError: ai is not defined` kills the loop |
-| DeepSeek-V4.1-Flash-TF ([play](site/ds41-game.html)) | 86,000 | 984 s | 0 | 2,256 pts · stage 7 | **only complete + playable + survived soak to stage 7** |
+| DeepSeek-V4.1-Flash-TF ([play](site/ds41-game.html)) | 86,000 | 984 s | 0 | 2,256 pts · stage 7 | complete + playable, survived soak to stage 7 — October winner |
+| qwen3.8-flash-next, Dec 3 rerun ([play](https://zetan503.github.io/catonafence/game.html)) | —¹ | —¹ | 0 | 3,280 pts · stage 9 · 3 lives left | **new board-top**; first try, manual path (move/jump/pounce/duck/pause/skin/game-over/`R`) verified separately |
+
+¹ In-session agent run — the one-shot token/wall harness wasn't attached.
+
+**2026-12-03 rerun.** The model that DNF'd in October (`spark-game.html`) got the identical prompt verbatim, second attempt: first-try clean build, autopilot soak to stage 9 with the top score on the board.
 
 ## Play
 
@@ -104,13 +113,15 @@ Deploy takes ~30–60 s; no `.nojekyll` needed (no underscores in filenames).
 ```
 PROMPT-recreate.md   the full game spec, verbatim as given to the models
 README.md            this file
+game.html            qwen3.8-flash-next Dec-3 rerun — board-top entry, playable
 site/
   index.html         self-contained SVG bake-off page (inlined SVGs, live anims)
   game-compare.html  game shootout scoreboard
   game.html          hand-built reference game
   glm-game.html      GLM-5.3-Flash one-shot
-  spark-game.html    qwen3.8-flash-next one-shot (DNF, kept for the autopsy)
-  ds41-game.html     DeepSeek-V4.1-Flash-TF one-shot — winner
+  spark-game.html    qwen3.8-flash-next one-shot, Oct 10 (DNF, kept for the autopsy)
+  ds41-game.html     DeepSeek-V4.1-Flash-TF one-shot — October winner
+  qwen-dec-game.html Dec-3 rerun, copy of ../game.html for the Pages URL
   *.svg / *.png      raw SVG entries + rendered/frozen screenshots
   README.md          run log: endpoints, harnesses, rerun notes
 ```
