@@ -74,6 +74,31 @@ open site/ds41-game.html   # or glm-game.html / spark-game.html / game.html (bas
 
 Controls: `←→`/`AD` move · `Space`/`↑`/`W` jump · `X`/`J` pounce · `↓`/`S` duck · `Q` autopilot · `M` mute · `P` pause · `R` retry · `1/2/3` cat skin. Autopilot is the default; a god-mode demo runs behind the menu.
 
+## Hosting the site
+
+Every page and game is a single self-contained HTML file — no build step, no assets to bundle, no network calls.
+
+**Live site (GitHub Pages):** <https://zetan503.github.io/catonafence/> — comparison page at `/`, games at `/ds41-game.html`, `/glm-game.html`, `/spark-game.html`, `/game.html`.
+
+**Serve locally** (needed only for the comparison page's niceties; games run from `file://` too):
+
+```bash
+cd site
+python3 -m http.server 8095     # any static server works
+# open http://localhost:8095            -> comparison page
+#      http://localhost:8095/ds41-game.html -> the winning game
+```
+
+Or just double-click `site/ds41-game.html` — `file://` is fully supported.
+
+**Updating the live site:** Pages serves the `gh-pages` branch, which is a snapshot of `site/` at its root. After changing anything in `site/` on `main`, republish with:
+
+```bash
+git push origin "$(git commit-tree "$(git rev-parse HEAD:site)" -m "Pages: site/")":refs/heads/gh-pages
+```
+
+Deploy takes ~30–60 s; no `.nojekyll` needed (no underscores in filenames).
+
 ## Repo layout
 
 ```
