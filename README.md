@@ -69,11 +69,11 @@ Soak protocol: headless Chromium, autopilot on, 150 s, shape-agnostic DOM + glob
 | GLM-5.3-Flash ([play](site/glm-game.html)) | 97,373 | 605 s | 0 | 2,400 pts · stage 6 | complete, playable |
 | qwen3.8-flash-next ([play](site/spark-game.html)) | — | — | fatal at boot | DNF | ~90% rendered, 8/10 art, `ReferenceError: ai is not defined` kills the loop |
 | DeepSeek-V4.1-Flash-TF ([play](site/ds41-game.html)) | 86,000 | 984 s | 0 | 2,256 pts · stage 7 | complete + playable, survived soak to stage 7 — October winner |
-| qwen3.8-flash-next, Dec 3 rerun, rev 2 ([play](https://zetan503.github.io/catonafence/game.html)) | —¹ | —¹ | 0 | 4,585 pts · stage 9 · 3 lives left | **new board-top**; first try, manual path (move/jump/pounce/swat/meow/duck/pause/skin/game-over/`R`) verified separately |
+| qwen3.8-flash-next, Dec 3 rerun, rev 2 + art pass ([play](https://zetan503.github.io/catonafence/game.html)) | —¹ | —¹ | 0 | 3,090 pts · stage 9 · 2 lives left | **new board-top** (rev-2 build peaked at 4,585); first try, manual path (move/jump/pounce/swat/meow/duck/pause/skin/game-over/`R`) verified separately |
 
 ¹ In-session agent run — the one-shot token/wall harness wasn't attached.
 
-**2026-12-03 rerun.** The model that DNF'd in October (`spark-game.html`) got the identical prompt verbatim, second attempt: first-try clean build; rev-1 soak 3,280 pts, rev-2 soak (spec +swat/meow +hint bar) 4,585 pts · stage 9, 0 errors. Swat/meow verified separately by a 45 s manual swat-spam run — ~190 pts of swat kills with zero jumps pressed — plus a screenshot of the live hint bar, speech popup, and combo popup:
+**2026-12-03 rerun.** The model that DNF'd in October (`spark-game.html`) got the identical prompt verbatim, second attempt: first-try clean build; rev-1 soak 3,280 pts, rev-2 soak (spec +swat/meow +hint bar) 4,585 pts · stage 9, 0 errors. Swat/meow verified separately by a 45 s manual swat-spam run — swat kills with zero jumps pressed — plus a screenshot of the live hint bar, speech popup, and combo popup. The render layer was then regenerated as an art pass — directional moonlight with rim-lighting and contact shadows, Milky Way + shooting stars, drifting fog, pine-crested ridgelines, wood-grain fence, wind-blown weeds, fireflies, dust puffs, expressive cat (breathing, ear twitch, threat-tracking pupils), refined HUD/menu typography — and re-soaked clean: 0 errors, stage 9.
 
 ![swat](site/qwen-dec-swat.png)
 
