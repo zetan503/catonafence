@@ -92,7 +92,7 @@
     <div class="legend">
       <kbd>&#8592;</kbd><kbd>&#8594;</kbd>/<kbd>A</kbd><kbd>D</kbd> move &nbsp;
       <kbd>Space</kbd>/<kbd>&#8593;</kbd>/<kbd>W</kbd> jump &nbsp;
-      <kbd>X</kbd>/<kbd>J</kbd> pounce &nbsp; <kbd>&#8595;</kbd>/<kbd>S</kbd> duck &nbsp;
+      <kbd>X</kbd>/<kbd>J</kbd> pounce &nbsp; <kbd>F</kbd> swat &nbsp; <kbd>V</kbd> meow &nbsp; <kbd>&#8595;</kbd>/<kbd>S</kbd> duck &nbsp;
       <kbd>Q</kbd> autopilot &nbsp; <kbd>M</kbd> mute &nbsp; <kbd>P</kbd> pause &nbsp;
       <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> skin
     </div>
@@ -173,6 +173,7 @@
   function resetCat() {
     cat = { x: 240, y: RAIL, vx: 0, vy: 0, onGround: true, duck: false,
             pounceT: 0, hasPounced: false, legPhase: 0,
+            swatT: 0, swatCd: 0, meowCd: 0,
             hp: 3, lives: 3, invuln: 0 };
   }
   function resetRun() {
@@ -312,7 +313,32 @@
     stomp:  function () { initAudio(); var t = ac ? ac.currentTime : 0; tone(t, "square", 440, 440, 0.06, 0.25, sfxG); tone(t + 0.05, "square", 550, 550, 0.06, 0.25, sfxG); tone(t + 0.1, "square", 700, 700, 0.09, 0.25, sfxG); },
     hurt:   function () { initAudio(); var t = ac ? ac.currentTime : 0; tone(t, "sawtooth", 190, 120, 0.12, 0.4, sfxG); tone(t + 0.1, "sawtooth", 150, 90, 0.16, 0.4, sfxG); },
     point:  function () { initAudio(); var t = ac ? ac.currentTime : 0; tone(t, "square", 1300, 1300, 0.05, 0.16, sfxG); },
-    die:    function () { initAudio(); var t = ac ? ac.currentTime : 0; var fr = [600, 500, 400, 300], n; for (n = 0; n < 4; n++) tone(t + n * 0.13, "square", fr[n], fr[n], 0.14, 0.3, sfxG); }
+    die:    function () { initAudio(); var t = ac ? ac.currentTime : 0; var fr = [600, 500, 400, 300], n; for (n = 0; n < 4; n++) tone(t + n * 0.13, "square", fr[n], fr[n], 0.14, 0.3, sfxG); },
+    swat:   function () { initAudio(); var t = ac ? ac.currentTime : 0; noise(t, 0.06, 0.3, sfxG, 3000); tone(t, "square", 300, 200, 0.05, 0.15, sfxG); },
+    meow:   function () {
+      initAudio(); if (!ac || muted) return;
+      var t = ac.currentTime;
+      try {
+        var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+        o.type = "sawtooth"; lp.type = "lowpass"; lp.frequency.value = 1400;
+        o.frequency.setValueAtTime(480, t);
+        o.frequency.linearRampToValueAtTime(760, t + 0.09);
+        o.frequency.linearRampToValueAtTime(360, t + 0.38);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.26, t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+        o.connect(lp); lp.connect(g); g.connect(sfxG); o.start(t); o.stop(t + 0.45);
+        var o2 = ac.createOscillator(), g2 = ac.createGain();          // fifth partial for the yowl edge
+        o2.type = "sine";
+        o2.frequency.setValueAtTime(965, t);
+        o2.frequency.linearRampToValueAtTime(1520, t + 0.09);
+        o2.frequency.linearRampToValueAtTime(720, t + 0.38);
+        g2.gain.setValueAtTime(0.0001, t);
+        g2.gain.linearRampToValueAtTime(0.06, t + 0.05);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+        o2.connect(g2); g2.connect(sfxG); o2.start(t); o2.stop(t + 0.45);
+      } catch (e) {}
+    }
   };
 
   function setMuted(m) {
@@ -412,6 +438,26 @@
       sfx.pounce();
     }
   }
+  function doSwat() {
+    if (!cat.onGround || cat.swatT > 0 || cat.swatCd > 0) return;
+    cat.swatT = 0.18; cat.swatCd = 0.45;
+    var box = { x: cat.x + 12, y: cat.y - 46, w: 54, h: 48 }, n, hitAny = false;
+    for (n = 0; n < enemies.length; n++) {
+      var e = enemies[n];
+      if (e.dead) continue;
+      if (ov(box, rect(e))) {
+        e.hp -= 1; e.flash = 0.12; hitAny = true;
+        if (e.hp <= 0) killEnemy(e); else sfx.point();
+      }
+    }
+    if (!hitAny) sfx.swat();
+  }
+  function doMeow() {
+    if (cat.meowCd > 0) return;
+    cat.meowCd = 0.8;
+    popups.push({ x: cat.x + 10, y: cat.y - 84, txt: "Meow!", t: 0.8 });
+    sfx.meow();
+  }
 
   // ============================== autopilot ==============================
   function autoThink() {
@@ -509,6 +555,9 @@
     cat.duck = !cat.onGround ? false : (autopilot ? duckT > 0 : keys.down);
     if (duckT > 0) duckT -= dt;
     if (cat.invuln > 0) cat.invuln -= dt;
+    if (cat.swatT > 0) cat.swatT -= dt;
+    if (cat.swatCd > 0) cat.swatCd -= dt;
+    if (cat.meowCd > 0) cat.meowCd -= dt;
     if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
     cat.legPhase += dt * (cat.onGround ? (6 + Math.abs(cat.vx) / 40) : 3);
 
@@ -704,6 +753,17 @@
       ctx.fillRect(-20, -20, W + 40, H + 40);
     }
     ctx.restore();
+
+    // persistent on-screen control hint (stable, outside shake transform)
+    if (state === "play" || state === "paused") {
+      var hint = "\u2190\u2192/A D move \u00B7 SPACE/\u2191/W jump \u00B7 X/J pounce \u00B7 F swat \u00B7 V meow \u00B7 \u2193/S duck \u00B7 Q autopilot \u00B7 M mute \u00B7 P pause \u00B7 1/2/3 skin";
+      ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
+      var hw = ctx.measureText(hint).width;
+      ctx.fillStyle = "rgba(13,13,19,0.6)";
+      ctx.fillRect(10, H - 30, hw + 18, 22);
+      ctx.fillStyle = "rgba(138,145,168,0.9)";
+      ctx.fillText(hint, 19, H - 15);
+    }
   }
 
   function drawCat() {
@@ -782,6 +842,18 @@
     ctx.moveTo(x + 31, hy + 4.5); ctx.lineTo(x + 41, hy + 4.5);
     ctx.moveTo(x + 31, hy + 6); ctx.lineTo(x + 40, hy + 9);
     ctx.stroke();
+
+    // extended swat paw
+    if (cat.swatT > 0) {
+      var ext = 1 - Math.abs(cat.swatT - 0.09) / 0.09;               // out and back
+      ctx.strokeStyle = sk.stripe; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x + 12, y - 20 * sq);
+      ctx.lineTo(x + 26 + 24 * ext, y - 16 * sq);
+      ctx.stroke();
+      ctx.fillStyle = sk.body;
+      ctx.beginPath(); ctx.arc(x + 26 + 24 * ext, y - 16 * sq, 4.5, 0, 6.283); ctx.fill();
+    }
 
     ctx.restore();
   }
@@ -883,7 +955,7 @@
 
   // ============================== input ==============================
   var keys = { left: false, right: false, down: false };
-  var GAMEKEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, a: 1, d: 1, w: 1, s: 1, x: 1, j: 1, A: 1, D: 1, W: 1, S: 1, X: 1, J: 1 };
+  var GAMEKEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, a: 1, d: 1, w: 1, s: 1, x: 1, j: 1, A: 1, D: 1, W: 1, S: 1, X: 1, J: 1, f: 1, F: 1, v: 1, V: 1 };
 
   document.addEventListener("keydown", function (ev) {
     var k = ev.key;
@@ -915,6 +987,8 @@
       case "ArrowDown": case "s": case "S": keys.down = true; break;
       case " ": case "ArrowUp": case "w": case "W": doJump(); break;
       case "x": case "X": case "j": case "J": doPounce(); break;
+      case "f": case "F": doSwat(); break;
+      case "v": case "V": doMeow(); break;
       case "q": case "Q":
         autopilot = !autopilot;
         banner(autopilot ? "AUTOPILOT ON" : "MANUAL CONTROL");

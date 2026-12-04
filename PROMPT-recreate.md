@@ -1,5 +1,7 @@
 # Task: recreate the "Cat on a Fence" side-scroller
 
+> **Rev 2 (2026-12-03):** adds the **swat** (`F`) and **meow** (`V`) commands (see "Dec-3 addendum" under *The cat*) and the always-visible on-canvas control-hint line (see *Controls summary*). Everything else is the original one-shot prompt given verbatim to the models on 2026-10-10/11.
+
 Build a faithful recreation of a single-file HTML5 canvas arcade game called **Cat on a Fence** — a night-time side-scroller in which a cat walks, jumps, and pounces along a fence rail while a horde of pests (mice, rats, squirrels, birds, hawks) scurries and dives at it. The finished artifact is ONE self-contained `game.html` created in the current working directory: inline `<style>` + one `<script>` with `"use strict"`, zero external dependencies, no build step, no network calls. It must work both from `file://` and under any static file server.
 
 ## Canvas & UI shell
@@ -19,6 +21,9 @@ Build a faithful recreation of a single-file HTML5 canvas arcade game called **C
 - **3 selectable skins**: red (`#c8502e`/stripe `#9c3a20`/eye `#ffd75e`), black (`#23232e`/`#3a3a4a`/`#b8ff6e`), gray (`#7f8595`/`#565c6c`/`#b8ff6e`). Picked in the menu via buttons and keys 1/2/3; persist the choice in localStorage; show a badge in the HUD.
 - Physics: gravity **2400 px/s²**, jump impulse **−940**, ground move speed **260 px/s**, x clamped to `[90, W−140]`, cat starts anchored near **x = 240** (the world scrolls beneath it).
 - Actions: **jump** (Space/↑/W), **pounce** (X/J — a forward-down dash while airborne: +640 forward / 520 down), **duck** (↓/S — hitbox height 52 → 24).
+- **Dec-3 addendum — two extra commands:**
+  - **Swat** (F): grounded forward paw smack — hits a ~54×48 box in front of the cat, one-shots rodents/birds and chip-damages hawks (they take 2 hits either way); 0.45 s cooldown; the front leg visibly extends through the swing; whiffs get a soft thwip.
+  - **Meow** (V): flavor only — a synthesized yowl from the same WebAudio synth (sawtooth ~480→760→360 Hz through a lowpass, ~0.4 s, plus a sine fifth partial for edge) and a short "Meow!" speech popup above the cat's head; ~0.8 s cooldown; no gameplay effect.
 - Invulnerability after a hit: 1.3s, sprite blinking at ~14Hz.
 
 ## Combat rules (important — get these right)
@@ -73,7 +78,9 @@ Build a faithful recreation of a single-file HTML5 canvas arcade game called **C
 - Pause: **P** (banner "PAUSED"). Retry on game over: **R**.
 
 ## Controls summary
-`←`/`→` or A/D move · Space/↑/W jump · X/J pounce · ↓/S duck · Q autopilot · M mute · P pause · R retry · 1/2/3 skin.
+`←`/`→` or A/D move · Space/↑/W jump · X/J pounce · F swat · V meow · ↓/S duck · Q autopilot · M mute · P pause · R retry · 1/2/3 skin.
+
+An always-on, dim control-hint line listing every command must be painted on the canvas itself (bottom-left, ~12 px, above a semi-opaque band, outside the screen-shake transform) whenever the game is in play or paused — the commands must be visible on screen without opening the menu.
 
 ## Quality bar
 - `requestAnimationFrame` loop with dt clamped to ≤50ms; clean update/render separation; HUD DOM updated at ~10Hz (not every frame).

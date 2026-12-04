@@ -22,6 +22,8 @@ A ~9 KB single-shot spec for a self-contained `game.html`: 1280×720 canvas nigh
 
 Models were run one-shot, streaming, with their full native thinking on.
 
+**Rev 2 (2026-12-03)** added two commands — **swat** (`F`, grounded forward paw smack) and **meow** (`V`, synthesized yowl + speech popup) — plus an always-visible on-canvas control-hint line. Implemented in the December rerun; October entries ran rev 1.
+
 ## Example output
 
 Static SVG entries (2K-budget prompt):
@@ -67,11 +69,13 @@ Soak protocol: headless Chromium, autopilot on, 150 s, shape-agnostic DOM + glob
 | GLM-5.3-Flash ([play](site/glm-game.html)) | 97,373 | 605 s | 0 | 2,400 pts · stage 6 | complete, playable |
 | qwen3.8-flash-next ([play](site/spark-game.html)) | — | — | fatal at boot | DNF | ~90% rendered, 8/10 art, `ReferenceError: ai is not defined` kills the loop |
 | DeepSeek-V4.1-Flash-TF ([play](site/ds41-game.html)) | 86,000 | 984 s | 0 | 2,256 pts · stage 7 | complete + playable, survived soak to stage 7 — October winner |
-| qwen3.8-flash-next, Dec 3 rerun ([play](https://zetan503.github.io/catonafence/game.html)) | —¹ | —¹ | 0 | 3,280 pts · stage 9 · 3 lives left | **new board-top**; first try, manual path (move/jump/pounce/duck/pause/skin/game-over/`R`) verified separately |
+| qwen3.8-flash-next, Dec 3 rerun, rev 2 ([play](https://zetan503.github.io/catonafence/game.html)) | —¹ | —¹ | 0 | 4,585 pts · stage 9 · 3 lives left | **new board-top**; first try, manual path (move/jump/pounce/swat/meow/duck/pause/skin/game-over/`R`) verified separately |
 
 ¹ In-session agent run — the one-shot token/wall harness wasn't attached.
 
-**2026-12-03 rerun.** The model that DNF'd in October (`spark-game.html`) got the identical prompt verbatim, second attempt: first-try clean build, autopilot soak to stage 9 with the top score on the board.
+**2026-12-03 rerun.** The model that DNF'd in October (`spark-game.html`) got the identical prompt verbatim, second attempt: first-try clean build; rev-1 soak 3,280 pts, rev-2 soak (spec +swat/meow +hint bar) 4,585 pts · stage 9, 0 errors. Swat/meow verified separately by a 45 s manual swat-spam run — ~190 pts of swat kills with zero jumps pressed — plus a screenshot of the live hint bar, speech popup, and combo popup:
+
+![swat](site/qwen-dec-swat.png)
 
 ## Play
 
@@ -81,7 +85,7 @@ Every game is a single self-contained HTML file — no server, no build:
 open site/ds41-game.html   # or glm-game.html / spark-game.html / game.html (baseline)
 ```
 
-Controls: `←→`/`AD` move · `Space`/`↑`/`W` jump · `X`/`J` pounce · `↓`/`S` duck · `Q` autopilot · `M` mute · `P` pause · `R` retry · `1/2/3` cat skin. Autopilot is the default; a god-mode demo runs behind the menu.
+Controls: `←→`/`AD` move · `Space`/`↑`/`W` jump · `X`/`J` pounce · `F` swat · `V` meow · `↓`/`S` duck · `Q` autopilot · `M` mute · `P` pause · `R` retry · `1/2/3` cat skin. Autopilot is the default; a god-mode demo runs behind the menu; the full command list is also painted on-canvas during play.
 
 ## Hosting the site
 
@@ -111,7 +115,8 @@ Deploy takes ~30–60 s; no `.nojekyll` needed (no underscores in filenames).
 ## Repo layout
 
 ```
-PROMPT-recreate.md   the full game spec, verbatim as given to the models
+PROMPT-recreate.md   the full game spec (rev 2, Dec-3: +F swat, +V meow, on-canvas
+                     control hint; October entries ran the original)
 README.md            this file
 game.html            qwen3.8-flash-next Dec-3 rerun — board-top entry, playable
 site/
