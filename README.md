@@ -112,8 +112,9 @@ Or just double-click `site/ds41-game.html` — `file://` is fully supported.
 **Updating the live site:** Pages serves the `gh-pages` branch, which is a snapshot of `site/` at its root. After changing anything in `site/` on `main`, republish with:
 
 ```bash
-git push origin "$(git commit-tree "$(git rev-parse HEAD:site)" -m "Pages: site/")":refs/heads/gh-pages
+git push --force origin "$(git commit-tree "$(git rev-parse HEAD:site)" -m "Pages: site/")":refs/heads/gh-pages
 ```
+(`--force` is required: the snapshot commit is parentless, so every republish is a non-fast-forward over the previous one.)
 
 Deploy takes ~30–60 s; no `.nojekyll` needed (no underscores in filenames).
 
