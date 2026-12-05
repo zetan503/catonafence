@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='13' font-size='13'%3E%F0%9F%90%88%3C/text%3E%3C/svg%3E">
 <title>Cat on a Fence</title>
 <style>
 :root{--bg:#0d0d13;--ink:#e8e8f0;--dim:#8a91a8;--gold:#ffd75e;--red:#ff6b7d;--green:#7dffa8;--cbg:#151527;}
@@ -40,7 +41,7 @@ button.sel{border-color:var(--gold);color:var(--gold)}
 #touch{display:none;position:absolute;bottom:8px;left:0;right:0;align-items:flex-end;
  justify-content:space-between;padding:0 10px;pointer-events:none}
 #touch button{pointer-events:auto;opacity:.75;font-size:16px;padding:14px 18px;touch-action:none}
-@media (pointer:coarse){#touch{display:flex}}
+@media (pointer:coarse),(any-pointer:coarse){#touch{display:flex}}
 </style>
 </head>
 <body>
@@ -94,9 +95,9 @@ button.sel{border-color:var(--gold);color:var(--gold)}
   <button id="rerun">Run it back (R)</button>
  </div>
  <div id="touch">
-  <button id="tL">&#9664;</button><button id="tR">&#9654;</button>
+  <button id="tL">&#9664;</button><button id="tR">&#9654;</button><button id="tD">DUCK</button>
   <span class="grow"></span>
-  <button id="tP">POUNCE</button><button id="tJ">JUMP</button>
+  <button id="tS">SWAT</button><button id="tM">MEOW</button><button id="tP">POUNCE</button><button id="tJ">JUMP</button>
  </div>
 </div>
 <script>
@@ -289,7 +290,7 @@ function updEnemy(e,dt){
   e.x-=(e.sp+ws*0.3)*dt;
   e.y=e.baseY+Math.sin(e.t*4)*14;
  }else{
-  e.x-=e.sp*dt;
+  e.x-=(e.sp+ws)*dt; /* fence-relative gait: rail scrolls at ws, rodent screen speed must include it or it moonwalks */
  }
 }
 
@@ -875,8 +876,8 @@ cv.addEventListener('pointerdown',()=>{
 /* touch controls (coarse pointers) */
 function bindTouch(id,fn){
  const el=$(id);if(!el)return;
- const on=e=>{e.preventDefault();initAudio();if(!menuOpen&&mode==='play')takeManual();fn(true);};
- const off=e=>{e.preventDefault();fn(false);};
+ const on=e=>{if(e.cancelable)e.preventDefault();initAudio();if(!menuOpen&&mode==='play')takeManual();fn(true);};
+ const off=e=>{if(e.cancelable)e.preventDefault();fn(false);};
  el.addEventListener('touchstart',on,{passive:false});
  el.addEventListener('touchend',off);
  el.addEventListener('touchcancel',off);
@@ -885,6 +886,9 @@ bindTouch('tL',v=>keys.left=v);
 bindTouch('tR',v=>keys.right=v);
 bindTouch('tJ',v=>{if(v)cat.jumpBuf=0.12;});
 bindTouch('tP',v=>{if(v)tryPounce();});
+bindTouch('tS',v=>{if(v)trySwat();});
+bindTouch('tM',v=>{if(v)tryMeow();});
+bindTouch('tD',v=>{keys.down=v;});
 
 /* ---------- main loop ---------- */
 let last=performance.now();
