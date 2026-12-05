@@ -1,6 +1,8 @@
 # Task: recreate the "Cat on a Fence" side-scroller
 
 > **Rev 2 (2026-12-03):** adds the **swat** (`F`) and **meow** (`V`) commands (see "Dec-3 addendum" under *The cat*) and the always-visible on-canvas control-hint line (see *Controls summary*). Everything else is the original one-shot prompt given verbatim to the models on 2026-10-10/11.
+>
+> **Rev 3 (2026-12-05):** replaces the god-mode demo behind the menu — the cat sits still and stares at the viewer until the game is started with a command (see *Rev 3 addendum* under *Autopilot*). Everything else unchanged; October entries ran rev 1, the Dec-3/Dec-5 one-shots ran rev 2.
 
 Build a faithful recreation of a single-file HTML5 canvas arcade game called **Cat on a Fence** — a night-time side-scroller in which a cat walks, jumps, and pounces along a fence rail while a horde of pests (mice, rats, squirrels, birds, hawks) scurries and dives at it. The finished artifact is ONE self-contained `game.html` created in the current working directory: inline `<style>` + one `<script>` with `"use strict"`, zero external dependencies, no build step, no network calls. It must work both from `file://` and under any static file server.
 
@@ -63,6 +65,8 @@ Build a faithful recreation of a single-file HTML5 canvas arcade game called **C
 - No threat: mostly idle, ~10% short wander; opportunistic stomp on anything directly under the cat while falling.
 - **Q** toggles autopilot; pressing a gameplay key or clicking the canvas takes manual control (banner "MANUAL CONTROL").
 - The AI must be robust: it should keep score climbing and stages advancing for minutes without crashing or getting stuck.
+
+**Rev 3 addendum (2026-12-05) — sit-and-stare until start.** Supersedes the *Autopilot* bullet "a **live god-mode demo runs behind the menu** while it is open": while the menu is open the simulation is frozen — no spawns, no world scroll, no score trickle — and the cat **sits still on the rail and stares at the viewer**: upright sitting pose (haunch on the rail, torso upright, front legs straight down, tail wrapped around the feet), head turned to the camera with both eyes facing front and centered pupils, a blink cycle (~every 3 s), and idle breathing. The world behind stays ambient (star twinkle). The game starts only on a command — Enter/Space or a Play button — after which normal behavior resumes. Menu copy must not claim a demo is running.
 
 ## Audio — all synthesized, no samples
 - WebAudio "MIDI-style" sequencer: chord loop **Am–F–C–G** (MIDI roots 45/41/36/43) on a 16th-note grid, 96 BPM, tempo +6 per stage, cap 168.

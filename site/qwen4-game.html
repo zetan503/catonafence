@@ -86,7 +86,7 @@ button.sel{border-color:var(--gold);color:var(--gold)}
    <button id="playA">&#9654; Play (keep autopilot)</button>
    <button id="playM">Play with control</button>
   </div>
-  <p class="dim small">Enter / Space to start &mdash; the demo autopilot is already playing behind this menu.</p>
+  <p class="dim small">Enter / Space to start &mdash; the cat is watching you.</p>
  </div>
  <div id="over" class="ov" style="display:none">
   <h1>GAME OVER</h1>
@@ -138,7 +138,7 @@ try{
 }catch(e){}
 
 const cat={x:240,y:RAIL,vy:0,onGround:true,face:1,duck:false,legPhase:0,moveDir:0,
- invuln:0,swatCd:0,swatT:0,meowCd:0,pouncing:false,dashV:0,dashT:0,jumpBuf:0};
+ invuln:0,swatCd:0,swatT:0,meowCd:0,pouncing:false,dashV:0,dashT:0,jumpBuf:0,swatBuf:0,swatHitAny:false};
 const ai={t:0,move:0,wt:0,duckT:0};
 const keys={left:false,right:false,down:false};
 
@@ -357,17 +357,29 @@ function tryPounce(){
  if(cat.onGround||cat.pouncing)return;
  cat.pouncing=true;cat.vy=520;cat.dashV=640*cat.face;cat.dashT=0.6;sPounce();
 }
-function trySwat(){
- if(mode!=='play'||!cat.onGround||cat.swatCd>0)return;
- cat.swatCd=0.45;cat.swatT=0.22;
- const bx=cat.face>0?cat.x+18:cat.x-72;
+function swatBoxes(){
+ const x=cat.face>0?cat.x+18:cat.x-72;
+ return [[x,cat.y-58,54,48],[x,cat.y-100,54,48]]; /* paw box + high-swipe box (rev-3: reach birds) */
+}
+function swatSweep(){
  let hit=false;
  for(let i=0;i<enemies.length;i++){
   const e=enemies[i];
-  if(e.dead)continue;
-  if(ov(bx,cat.y-58,54,48,e.x-e.w/2,e.y-e.h/2,e.w,e.h)){hitEnemy(e,1,true);hit=true;}
+  if(e.dead||e.hitCd>0)continue;
+  const B=swatBoxes();
+  for(let j=0;j<2;j++){
+   if(ov(B[j][0],B[j][1],B[j][2],B[j][3],e.x-e.w/2,e.y-e.h/2,e.w,e.h)){
+    e.hitCd=0.25;hitEnemy(e,1,true);hit=true;cat.swatHitAny=true;break;
+   }
+  }
  }
- if(!hit)sThwip();
+ return hit;
+}
+function trySwat(){
+ if(mode!=='play'||cat.swatCd>0)return;
+ if(!cat.onGround){cat.swatBuf=0.15;return;} /* buffered: fires on landing */
+ cat.swatCd=0.45;cat.swatT=0.22;cat.swatHitAny=false;
+ swatSweep();
 }
 function tryMeow(){
  if(mode!=='play'||cat.meowCd>0)return;
@@ -377,7 +389,8 @@ function tryMeow(){
 function updCat(dt){
  cat.invuln=Math.max(0,cat.invuln-dt);
  cat.swatCd=Math.max(0,cat.swatCd-dt);
- cat.swatT=Math.max(0,cat.swatT-dt);
+ cat.swatBuf=Math.max(0,cat.swatBuf-dt);
+ if(cat.swatT>0){cat.swatT-=dt;swatSweep();if(cat.swatT<=0&&!cat.swatHitAny)sThwip();}
  cat.meowCd=Math.max(0,cat.meowCd-dt);
  cat.jumpBuf=Math.max(0,cat.jumpBuf-dt);
  ai.duckT=Math.max(0,ai.duckT-dt);
@@ -391,6 +404,7 @@ function updCat(dt){
  cat.x=clamp(cat.x+dir*260*dt,90,W-140);
  if(cat.dashT>0){cat.dashT-=dt;cat.x=clamp(cat.x+cat.dashV*dt,90,W-140);}
  if(cat.jumpBuf>0&&cat.onGround){cat.jumpBuf=0;doJump();}
+ if(cat.swatBuf>0&&cat.onGround){cat.swatBuf=0;trySwat();}
  if(!cat.onGround){
   cat.vy+=2400*dt;
   cat.y+=cat.vy*dt;
@@ -439,7 +453,7 @@ function reset(){
  score=0;stage=1;lives=3;hp=3;combo=0;comboT=0;scoreAcc=0;stageT=0;spawnT=1.2;
  worldOff=0;shake=0;flashT=0;enemies=[];parts=[];pops=[];
  cat.x=240;cat.y=RAIL;cat.vy=0;cat.onGround=true;cat.face=1;cat.duck=false;
- cat.invuln=0;cat.swatCd=0;cat.swatT=0;cat.meowCd=0;cat.pouncing=false;cat.dashT=0;cat.jumpBuf=0;
+ cat.invuln=0;cat.swatCd=0;cat.swatT=0;cat.meowCd=0;cat.pouncing=false;cat.dashT=0;cat.jumpBuf=0;cat.swatBuf=0;cat.swatHitAny=false;
  ai.move=0;ai.duckT=0;ai.t=0;
  keys.left=keys.right=keys.down=false;
 }
@@ -630,6 +644,59 @@ function drawCat(){
  const s=SKINS[skinIdx];
  if(cat.invuln>0&&Math.floor(T*14)%2===1)return; /* ~14Hz blink */
  ctx.save();ctx.translate(cat.x,cat.y);
+ if(menuOpen){ /* rev 3: sit still on the rail and stare at the viewer until start */
+  const br=1+Math.sin(T*1.8)*0.02; /* idle breathing */
+  ctx.save();ctx.scale(1,br);
+  /* tail wrapped around the feet */
+  ctx.strokeStyle=s.body;ctx.lineWidth=6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-12,-8);
+  ctx.quadraticCurveTo(-30,2,-8,5);ctx.quadraticCurveTo(12,7,18,1);ctx.stroke();
+  /* haunch + upright torso */
+  ctx.fillStyle=s.body;
+  ctx.beginPath();ctx.ellipse(-9,-15,16,14,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(2,-30,13,20,-0.15,0,7);ctx.fill();
+  /* front legs straight down to the rail */
+  ctx.strokeStyle=s.body;ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(7,-24);ctx.lineTo(8,0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(13,-22);ctx.lineTo(14,0);ctx.stroke();
+  /* tabby stripes */
+  ctx.strokeStyle=s.stripe;ctx.lineWidth=3;
+  for(let i=0;i<3;i++){
+   ctx.beginPath();ctx.moveTo(-16+i*7,-26);
+   ctx.quadraticCurveTo(-12+i*7,-16,-16+i*7,-7);ctx.stroke();
+  }
+  /* head facing the viewer */
+  const hx=6,hy=-52;
+  ctx.fillStyle=s.body;
+  ctx.beginPath();ctx.moveTo(hx-11,hy-6);ctx.lineTo(hx-14,hy-22);ctx.lineTo(hx-3,hy-11);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(hx+3,hy-11);ctx.lineTo(hx+10,hy-23);ctx.lineTo(hx+13,hy-7);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.arc(hx,hy,13,0,7);ctx.fill();
+  ctx.fillStyle='rgba(230,160,160,0.8)';
+  ctx.beginPath();ctx.moveTo(hx-9,hy-8);ctx.lineTo(hx-11,hy-18);ctx.lineTo(hx-4,hy-10);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(hx+4,hy-10);ctx.lineTo(hx+8,hy-19);ctx.lineTo(hx+10,hy-8);ctx.closePath();ctx.fill();
+  /* two eyes staring at the viewer, blinking ~every 3.4 s */
+  const blink=(T%3.4)<0.12;
+  for(let q=0;q<2;q++){
+   const ex=hx-5+q*10;
+   if(blink){
+    ctx.strokeStyle=s.eye;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(ex-3,hy-2);ctx.lineTo(ex+3,hy-2);ctx.stroke();
+   }else{
+    ctx.fillStyle=s.eye;ctx.beginPath();ctx.arc(ex,hy-2,3.4,0,7);ctx.fill();
+    ctx.fillStyle='#12121c';ctx.beginPath();ctx.arc(ex,hy-2,1.8,0,7);ctx.fill();
+   }
+  }
+  /* nose + whiskers both sides */
+  ctx.fillStyle='rgba(230,160,160,0.9)';
+  ctx.beginPath();ctx.moveTo(hx-1,hy+3);ctx.lineTo(hx+1,hy+3);ctx.lineTo(hx,hy+6);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(232,232,240,0.65)';ctx.lineWidth=1;
+  for(let i=0;i<3;i++){
+   ctx.beginPath();ctx.moveTo(hx-6,hy+4+i*1.5);ctx.lineTo(hx-18,hy+2+i*3);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(hx+6,hy+4+i*1.5);ctx.lineTo(hx+18,hy+2+i*3);ctx.stroke();
+  }
+  ctx.restore();ctx.restore();
+  return;
+ }
  if(!RM&&cat.dashT>0){
   ctx.fillStyle='rgba(255,215,94,0.16)';
   ctx.beginPath();ctx.ellipse(-cat.face*34,-28,46,15,0,0,7);ctx.fill();
@@ -825,7 +892,7 @@ function frame(now){
  let dt=Math.min(0.05,(now-last)/1000);
  if(dt<0)dt=0;
  last=now;T+=dt;
- if(!paused&&(mode==='play'||menuOpen))update(dt);
+ if(!paused&&mode==='play')update(dt);
  schedule();
  render();
  requestAnimationFrame(frame);

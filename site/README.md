@@ -63,3 +63,7 @@ Endpoint: https://api.zetan.cc/v1 (agentgateway), model `qwen4-35b-a3b` → krea
 | manual path | Enter starts; gameplay keys take manual control; Q toggles autopilot; 2 → BLACK skin; P pause — zero errors |
 
 Read: cheapest, fastest, and highest-scoring entry of the shootout — half of GLM's tokens, 2.7× GLM / 4.3× DS41 wall, 2× the previous board-top score (4,585), first try. Published at site/qwen4-game.html + qwen4-menu.png / qwen4-final.png.
+
+### Dec-5 post-soak patch (user-reported swat whiffs + rev-3 menu request)
+User report: "swat doesn't work." Repro: kill path fine (F-spam kills), but airborne presses were silent no-ops, the overlap check was one-shot at press instant, and the box missed birds' lane (spec: swat one-shots rodents/birds). Patch (labeled, in `qwen4-game.html`): `swatBuf` 0.15 s buffer firing on landing; `swatSweep()` re-checks every frame of the 0.22 s swing with per-enemy `hitCd` 0.25 s; second 54×48 box at y−100..−52 reaches birds across 361..424; whiff thwip deferred to swing end. Rev-3 menu behavior (spec addendum in PROMPT-recreate.md): sim frozen while menu open, cat sits upright and stares (front-facing eyes, ~3.4 s blink, idle breathing); menu copy no longer claims a demo.
+Verification: `node --check` clean; menu frozen (score/enemies identical 1.5 s vs 7.5 s, screenshot); buffered jump+F fires on landing; F-spam 24 s → 285 pts (pre-patch 164); 160 s re-soak → 8,040 pts · stage 9 · 1 life · 0 console + 0 page errors. Raw one-shot preserved as `qwen4-game-oneshot.html`.

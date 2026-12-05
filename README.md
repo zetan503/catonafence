@@ -48,6 +48,8 @@ New board-top (Dec 5): qwen4-35b-a3b one-shot rerun of the same spec — 9,465 p
 
 ![qwen4 menu](site/qwen4-menu.png) ![qwen4 play](site/qwen4-final.png)
 
+The shipped `qwen4-game.html` carries a labeled post-soak feel patch: swat buffered on airborne presses, lingering hitbox through the swing, a high-swipe box so birds get one-shotted per spec, and rev-3 menu behavior (sim frozen on the menu; the cat sits and stares until you start). Its re-soak: 8,040 pts · stage 9 · 0 errors. The raw one-shot build is preserved unpatched as [qwen4-game-oneshot.html](site/qwen4-game-oneshot.html).
+
 ## Results
 
 ### SVG round
@@ -74,7 +76,7 @@ Soak protocol: headless Chromium, autopilot on, 150 s, shape-agnostic DOM + glob
 | qwen3.8-flash-next ([play](site/spark-game.html)) | — | — | fatal at boot | DNF | ~90% rendered, 8/10 art, `ReferenceError: ai is not defined` kills the loop |
 | DeepSeek-V4.1-Flash-TF ([play](site/ds41-game.html)) | 86,000 | 984 s | 0 | 2,256 pts · stage 7 | complete + playable, survived soak to stage 7 — October winner |
 | qwen3.8-flash-next, Dec 3 rerun, rev 2 + art pass ([play](https://zetan503.github.io/catonafence/game.html)) | —¹ | —¹ | 0 | 3,090 pts · stage 9 · 2 lives left | former board-top (rev-2 build peaked at 4,585); first try, manual path (move/jump/pounce/swat/meow/duck/pause/skin/game-over/`R`) verified separately |
-| qwen4-35b-a3b, Dec 5 rerun, rev 2 ([play](site/qwen4-game.html)) | 49,674 (35,825 thinking) | 227.6 s | 0 | 9,465 pts · stage 9 · 2 lives left | **new board-top** — 2× the Dec-3 score, first try, 2.7× faster than GLM |
+| qwen4-35b-a3b, Dec 5 rerun, rev 2 ([play](site/qwen4-game.html)) | 49,674 (35,825 thinking) | 227.6 s | 0 | 9,465 pts · stage 9 · 2 lives left | **new board-top** — 2× the Dec-3 score, first try, 2.7× faster than GLM; shipped build adds a labeled feel patch, re-soak 8,040 pts · 0 errors |
 
 ¹ In-session agent run — the one-shot token/wall harness wasn't attached.
 
@@ -135,6 +137,7 @@ site/
   ds41-game.html     DeepSeek-V4.1-Flash-TF one-shot — October winner
   qwen-dec-game.html Dec-3 rerun, copy of ../game.html for the Pages URL
   qwen4-game.html   qwen4-35b-a3b Dec-5 rerun — new board-top, playable
+  qwen4-game-oneshot.html raw one-shot build, unpatched (9,465-pt soak)
   *.svg / *.png      raw SVG entries + rendered/frozen screenshots
   README.md          run log: endpoints, harnesses, rerun notes
 ```
