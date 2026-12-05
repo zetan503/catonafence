@@ -82,6 +82,30 @@
     <tr class="win"><td>DeepSeek-V4.1-Flash-TF (spark)</td><td>86,000</td><td>984s</td><td>0</td><td>2,256 pts · <b>stage 7</b> · 8 kills · died clean</td><td>7.5–8/10</td></tr>
   </table>
   <p class="note" id="verdict2">Read: DS41 is the only spark-lane entry that produced a complete, playable, error-free game — deeper stage than GLM (7 vs 6), slightly fewer points (2,256 vs 2,400), 12% cheaper tokens but 63% slower wall-clock than GLM. Notable: DS41 burned 183K chars of native thinking planning the game before writing a single byte of HTML.</p>
+
+  <h2 style="color:var(--hot);margin-top:34px">RERUN 2026-12-05 — qwen4-35b-a3b (kreator, FP8 vLLM) — new board-top</h2>
+  <p class="note">Same spec (PROMPT-recreate.md rev 2: +swat/+meow/hint bar), one-shot streaming via the agentgateway (api.zetan.cc), native thinking on (35,825 reasoning tokens). Harness rebuilt after the Oct-11 originals went missing: <code>harness/run-game.py</code> + <code>harness/soak.js</code> (probe re-validated on the hand-built baseline first). 160 s autopilot soak, headless Chromium.</p>
+  <div class="grid">
+    <div class="card win">
+      <h2>qwen4-35b-a3b (kreator-qwen4, FP8)</h2>
+      <p class="meta">one shot · 49,674 completion tok (35,825 thinking) · 227.6s · finish=stop · <a href="qwen4-game.html">▶ PLAY qwen4 entry</a></p>
+      <p>✅ <b>9,465 pts · stage 9 · ×7 combo</b> at 160 s, 2 lives left — more than double the previous board-top (4,585). 0 console + 0 page errors, first try. Manual path verified separately (gameplay keys take manual control, Q toggles autopilot, 1/2/3 skins, P pause). The model even shipped its own <code>window.__cof()</code> introspection hook for probes.</p>
+    </div>
+    <div class="card">
+      <h2>Reference rows (same protocol)</h2>
+      <p class="meta">previous board-top + October winners</p>
+      <p>qwen3.8-flash-next Dec-3 rerun: 4,585 pts · stage 9 (rev-2 soak, in-session). DS41-TF Oct-11: 2,256 · stage 7. GLM-5.3-Flash Oct-10: 2,400 · stage 6. Baseline: 1,019 · stage 7.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th>model entry</th><th>completion tok</th><th>wall</th><th>console errors</th><th>result after autopilot soak</th></tr>
+    <tr><td>baseline (hand-built)</td><td>—</td><td>—</td><td>0</td><td>1,019 pts · stage 7 (150s)</td></tr>
+    <tr><td>GLM-5.3-Flash (Oct 10)</td><td>97,373</td><td>605s</td><td>0</td><td>2,400 pts · stage 6</td></tr>
+    <tr><td>DeepSeek-V4.1-Flash-TF (Oct 11)</td><td>86,000</td><td>984s</td><td>0</td><td>2,256 pts · stage 7</td></tr>
+    <tr><td>qwen3.8-flash-next (Dec 3 rerun)</td><td>—¹</td><td>—¹</td><td>0</td><td>4,585 pts · stage 9 (rev-2 soak)</td></tr>
+    <tr class="win"><td>qwen4-35b-a3b (Dec 5)</td><td>49,674</td><td>227.6s</td><td>0</td><td><b>9,465 pts · stage 9</b> · 2 lives left</td></tr>
+  </table>
+  <p class="note">¹ in-session agent run — one-shot harness wasn't attached. Read: qwen4-35b-a3b is the cheapest (half of GLM's tokens), fastest (2.7× GLM, 4.3× DS41 wall), and highest-scoring entry of the shootout — and it thought less than half of what DS41 did (101K chars / 35.8K tokens vs 183K) while still writing a complete, error-free game first try.</p>
 </main>
 </body>
 </html>

@@ -49,3 +49,17 @@ Notes: DS41 thought for 183,295 chars (~11.5 min) before emitting any HTML — 8
 
 ## Fleet state found en route
 - llm-router alias `qwen3627b` (QuantTrio/Qwen3.6-27B-AWQ @ kreator:8000) is DOWN: jitsi-whisper-bridge container squatted host port 8000 at kreator's 10:46 reboot; the AWQ compose uses network_mode:host so its "8001:8000" port map is inert; AWQ weights were hf-cache-rm'd (Qwen3.6-27B bf16/fp8/nvfp4 still cached, ~18-55GB loads). Router health: 1/2 backends.
+
+## Game shootout on qwen4-35b-a3b (2026-12-05) — new board-top
+Endpoint: https://api.zetan.cc/v1 (agentgateway), model `qwen4-35b-a3b` → kreator-qwen4 lane (FP8 vLLM, RTX PRO 6000, :8671). PROMPT-recreate.md rev 2 verbatim, streaming SSE, native thinking on (delta.reasoning), 200K budget. Harness rebuilt after the Oct-11 originals went missing: `harness/run-game.py` (runner) + `harness/soak.js` (shape-agnostic probe, re-validated on the hand-built baseline first).
+
+| metric | value |
+|---|---|
+| finish | stop, no truncation |
+| wall | 227.6 s (~218 tok/s aggregate decode) |
+| tokens | 53,099 total = 3,425 prompt + 49,674 completion (35,825 reasoning; 101,478 reasoning chars) |
+| artifact | 33,166 B single file, `node --check` clean, ships a `window.__cof()` probe hook |
+| 160 s autopilot soak | **9,465 pts · stage 9 · ×7 combo · 2 lives left** · 0 console + 0 page errors (mid-soak: 1,105 pts · stage 5 at 80 s) |
+| manual path | Enter starts; gameplay keys take manual control; Q toggles autopilot; 2 → BLACK skin; P pause — zero errors |
+
+Read: cheapest, fastest, and highest-scoring entry of the shootout — half of GLM's tokens, 2.7× GLM / 4.3× DS41 wall, 2× the previous board-top score (4,585), first try. Published at site/qwen4-game.html + qwen4-menu.png / qwen4-final.png.

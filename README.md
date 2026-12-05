@@ -1,6 +1,6 @@
 # Cat on a Fence
 
-One prompt, three LLMs, one complete HTML5 arcade game — plus a Digital Spaceport SVG round for dessert. This repo is the whole bake-off: the prompts, every raw output, and the games, playable as-is in any browser.
+One prompt, four LLMs, one complete HTML5 arcade game — plus a Digital Spaceport SVG round for dessert. This repo is the whole bake-off: the prompts, every raw output, and the games, playable as-is in any browser.
 
 ## The prompts
 
@@ -44,6 +44,10 @@ December high-score build — qwen3.8-flash-next rerun of the same prompt, [game
 
 ![qwen-dec menu](site/qwen-dec-menu.png) ![qwen-dec play](site/qwen-dec-play.png)
 
+New board-top (Dec 5): qwen4-35b-a3b one-shot rerun of the same spec — 9,465 pts · stage 9 · 0 errors, [play](site/qwen4-game.html):
+
+![qwen4 menu](site/qwen4-menu.png) ![qwen4 play](site/qwen4-final.png)
+
 ## Results
 
 ### SVG round
@@ -69,7 +73,8 @@ Soak protocol: headless Chromium, autopilot on, 150 s, shape-agnostic DOM + glob
 | GLM-5.3-Flash ([play](site/glm-game.html)) | 97,373 | 605 s | 0 | 2,400 pts · stage 6 | complete, playable |
 | qwen3.8-flash-next ([play](site/spark-game.html)) | — | — | fatal at boot | DNF | ~90% rendered, 8/10 art, `ReferenceError: ai is not defined` kills the loop |
 | DeepSeek-V4.1-Flash-TF ([play](site/ds41-game.html)) | 86,000 | 984 s | 0 | 2,256 pts · stage 7 | complete + playable, survived soak to stage 7 — October winner |
-| qwen3.8-flash-next, Dec 3 rerun, rev 2 + art pass ([play](https://zetan503.github.io/catonafence/game.html)) | —¹ | —¹ | 0 | 3,090 pts · stage 9 · 2 lives left | **new board-top** (rev-2 build peaked at 4,585); first try, manual path (move/jump/pounce/swat/meow/duck/pause/skin/game-over/`R`) verified separately |
+| qwen3.8-flash-next, Dec 3 rerun, rev 2 + art pass ([play](https://zetan503.github.io/catonafence/game.html)) | —¹ | —¹ | 0 | 3,090 pts · stage 9 · 2 lives left | former board-top (rev-2 build peaked at 4,585); first try, manual path (move/jump/pounce/swat/meow/duck/pause/skin/game-over/`R`) verified separately |
+| qwen4-35b-a3b, Dec 5 rerun, rev 2 ([play](site/qwen4-game.html)) | 49,674 (35,825 thinking) | 227.6 s | 0 | 9,465 pts · stage 9 · 2 lives left | **new board-top** — 2× the Dec-3 score, first try, 2.7× faster than GLM |
 
 ¹ In-session agent run — the one-shot token/wall harness wasn't attached.
 
@@ -118,7 +123,8 @@ Deploy takes ~30–60 s; no `.nojekyll` needed (no underscores in filenames).
 PROMPT-recreate.md   the full game spec (rev 2, Dec-3: +F swat, +V meow, on-canvas
                      control hint; October entries ran the original)
 README.md            this file
-game.html            qwen3.8-flash-next Dec-3 rerun — board-top entry, playable
+game.html            qwen3.8-flash-next Dec-3 rerun — former board-top entry, playable
+harness/             run-game.py (streaming SSE one-shot runner) + soak.js (probe), rebuilt Dec 5
 site/
   index.html         self-contained SVG bake-off page (inlined SVGs, live anims)
   game-compare.html  game shootout scoreboard
@@ -127,6 +133,7 @@ site/
   spark-game.html    qwen3.8-flash-next one-shot, Oct 10 (DNF, kept for the autopsy)
   ds41-game.html     DeepSeek-V4.1-Flash-TF one-shot — October winner
   qwen-dec-game.html Dec-3 rerun, copy of ../game.html for the Pages URL
+  qwen4-game.html   qwen4-35b-a3b Dec-5 rerun — new board-top, playable
   *.svg / *.png      raw SVG entries + rendered/frozen screenshots
   README.md          run log: endpoints, harnesses, rerun notes
 ```
@@ -136,5 +143,6 @@ site/
 - **GLM-5.3-Flash** — NVFP4 quant, vLLM, 368K ctx, served on the local fleet.
 - **qwen3.8-flash-next** — spark lane, served via api.zetan.cc (litellm).
 - **DeepSeek-V4.1-Flash-TF** — spark lane (TensorFold dual), swapped in for the 2026-10-11 rerun; streaming SSE required (edge nginx 504s non-streaming at 300 s).
+- **qwen4-35b-a3b** — kreator lane (FP8 vLLM, RTX PRO 6000), via agentgateway (api.zetan.cc); streaming SSE, native thinking on.
 
-Runs: 2026-10-10 / 2026-10-11. Full harness and endpoint notes in [site/README.md](site/README.md).
+Runs: 2026-10-10 / 2026-10-11 / 2026-12-03 / 2026-12-05. Full harness and endpoint notes in [site/README.md](site/README.md).
