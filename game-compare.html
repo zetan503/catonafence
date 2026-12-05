@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cat on a Fence — the GAME shootout</title>
+<style>
+  :root { --bg:#0d0d13; --ink:#e8e6f0; --hot:#ffd75e; --mut:#8a91a8; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  main { max-width:1180px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:24px; letter-spacing:.04em; }
+  a { color:#8ea2ff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:16px; }
+  .card { border:1px solid #26263a; border-radius:10px; background:#12121c; padding:14px 16px; }
+  .card h2 { margin:0 0 6px; font-size:15px; color:var(--hot); letter-spacing:.08em; }
+  .card .meta { color:var(--mut); font-size:12px; margin-bottom:10px; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; margin:18px 0; }
+  th,td { border:1px solid #26263a; padding:7px 10px; text-align:left; }
+  th { color:var(--hot); font-weight:normal; letter-spacing:.06em; }
+  td b { color:var(--hot); }
+  .win { outline:2px solid #baff6e; outline-offset:-2px; }
+  .note { color:var(--mut); font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🐈 Cat on a Fence — THE GAME SHOOTOUT</h1>
+  <p class="note">One prompt (10-point side-scroller spec, derived from the hand-built baseline prototype) →
+  three playable entries. Thinking maxed on both models (GLM <code>thinking:true</code>, spark <code>reasoning_effort:xhigh</code>).
+  Each soaked 120s in headless Chromium, autopilot engaged, state read from the running game.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>BASELINE — hand-built prototype (Hermes)</h2>
+      <p class="meta">written directly, 768 lines · debugged over multiple soak iterations</p>
+      <p><a href="baseline-game.html">▶ PLAY baseline</a></p>
+    </div>
+    <div class="card">
+      <h2>GLM-5.3-Flash (cyberdyne, NVFP4)</h2>
+      <p class="meta" id="glm-meta">one shot · 97,373 tokens · 605s · thinking ON</p>
+      <p><a href="glm-game.html">▶ PLAY GLM entry</a></p>
+    </div>
+    <div class="card">
+      <h2>spark qwen3.8-flash-next (node)</h2>
+      <p class="meta" id="spark-meta">generating…</p>
+      <p id="spark-link"></p>
+    </div>
+  </div>
+
+  <table id="score">
+    <tr><th>metric (120s autopilot soak)</th><th>baseline</th><th>GLM</th><th>spark</th></tr>
+    <tr><td>final score</td><td id="b1">1,019</td><td id="g1"><b>2,400</b></td><td id="s1">—</td></tr>
+    <tr><td>stage reached</td><td id="b2">7</td><td id="g2"><b>6</b></td><td id="s2">—</td></tr>
+    <tr><td>lives lost</td><td>0</td><td>0</td><td>—</td></tr>
+    <tr><td>console errors</td><td>0</td><td>0</td><td>—</td></tr>
+    <tr><td>boots into autoplay</td><td>✓ (attract demo)</td><td>✓ (attract demo)</td><td>—</td></tr>
+    <tr><td>cat select red/black/gray</td><td>✓ (hotkeys 1/2/3 + menu)</td><td>✓ (cards w/ live previews)</td><td>—</td></tr>
+    <tr><td>vision grade (still)</td><td>—</td><td>7.5/10</td><td>—</td></tr>
+  </table>
+
+  <p class="note" id="verdict"></p>
+
+  <h2 style="color:var(--hot);margin-top:34px">RERUN 2026-10-11 — spark lane swapped to DeepSeek-V4.1-Flash-TF (TensorFold dual)</h2>
+  <p class="note">qwen3.8-flash-next retired from the lane on 2026-10-11. DS41 ran the identical PROMPT.md (streaming SSE, 200K budget, native max thinking — 183K chars of it!). Also backfilled: the long-missing qwen soak (spark-game.html was generated Oct 10 but never soaked — see DNF below).</p>
+  <div class="grid">
+    <div class="card win">
+      <h2>DS41 — DeepSeek-V4.1-Flash-TF (spark, TF dual)</h2>
+      <p class="meta">one shot · 86,000 tokens · 984s · native thinking (183K chars) · <a href="ds41-game.html">▶ PLAY DS41 entry</a></p>
+      <p>✅ complete &amp; playable · 0 console errors over 150s autopilot · survived to STAGE 7, 8 kills, score 2,256 (hi 2,257), lives ran out → clean GAME OVER with consistent state · in-canvas HUD · vision 7.5–8/10 (charming ginger tabby, night palette; dup ⤓ hint, critter clips overlay)</p>
+    </div>
+    <div class="card">
+      <h2>spark qwen3.8-flash-next — backfilled soak (generated 2026-10-10)</h2>
+      <p class="meta">one shot · ~91.6KB html · never previously soaked</p>
+      <p>❌ <b>DNF — fatal boot error:</b> <code>ReferenceError: ai is not defined</code> kills the game loop before frame 1. ~90–95% of the game renders (gorgeous parallax, fireflies, serif title, select cards — vision 8/10 for art) but no cat, no enemies, hidden GAME OVER. The most beautiful broken game of the shootout.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th>model entry</th><th>tokens</th><th>wall</th><th>console errors</th><th>result after 150s autopilot</th><th>vision (still)</th></tr>
+    <tr><td>baseline (hand-built)</td><td>—</td><td>—</td><td>0</td><td>1,019 pts · stage 7</td><td>—</td></tr>
+    <tr><td>GLM-5.3-Flash</td><td>97,373</td><td>605s</td><td>0</td><td><b>2,400 pts</b> · stage 6</td><td>7.5/10</td></tr>
+    <tr><td>qwen3.8-flash-next (spark)</td><td>~100K</td><td>~19min</td><td class="fail">1 fatal</td><td><b>DNF — game loop dead at boot</b></td><td>8/10 art, 0 gameplay</td></tr>
+    <tr class="win"><td>DeepSeek-V4.1-Flash-TF (spark)</td><td>86,000</td><td>984s</td><td>0</td><td>2,256 pts · <b>stage 7</b> · 8 kills · died clean</td><td>7.5–8/10</td></tr>
+  </table>
+  <p class="note" id="verdict2">Read: DS41 is the only spark-lane entry that produced a complete, playable, error-free game — deeper stage than GLM (7 vs 6), slightly fewer points (2,256 vs 2,400), 12% cheaper tokens but 63% slower wall-clock than GLM. Notable: DS41 burned 183K chars of native thinking planning the game before writing a single byte of HTML.</p>
+
+  <h2 style="color:var(--hot);margin-top:34px">RERUN 2026-12-05 — qwen4-35b-a3b (kreator, FP8 vLLM) — new board-top</h2>
+  <p class="note">Same spec (PROMPT-recreate.md rev 2: +swat/+meow/hint bar), one-shot streaming via the agentgateway (api.zetan.cc), native thinking on (35,825 reasoning tokens). Harness rebuilt after the Oct-11 originals went missing: <code>harness/run-game.py</code> + <code>harness/soak.js</code> (probe re-validated on the hand-built baseline first). 160 s autopilot soak, headless Chromium.</p>
+  <div class="grid">
+    <div class="card win">
+      <h2>qwen4-35b-a3b (kreator-qwen4, FP8)</h2>
+      <p class="meta">one shot · 49,674 completion tok (35,825 thinking) · 227.6s · finish=stop · <a href="qwen4-game.html">▶ PLAY qwen4 entry</a></p>
+      <p>✅ <b>9,465 pts · stage 9 · ×7 combo</b> at 160 s, 2 lives left — more than double the previous board-top (4,585). 0 console + 0 page errors, first try. Manual path verified separately (gameplay keys take manual control, Q toggles autopilot, 1/2/3 skins, P pause). The model even shipped its own <code>window.__cof()</code> introspection hook for probes.</p>
+    </div>
+    <div class="card">
+      <h2>Reference rows (same protocol)</h2>
+      <p class="meta">previous board-top + October winners</p>
+      <p>qwen3.8-flash-next Dec-3 rerun: 4,585 pts · stage 9 (rev-2 soak, in-session). DS41-TF Oct-11: 2,256 · stage 7. GLM-5.3-Flash Oct-10: 2,400 · stage 6. Baseline: 1,019 · stage 7.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th>model entry</th><th>completion tok</th><th>wall</th><th>console errors</th><th>result after autopilot soak</th></tr>
+    <tr><td>baseline (hand-built)</td><td>—</td><td>—</td><td>0</td><td>1,019 pts · stage 7 (150s)</td></tr>
+    <tr><td>GLM-5.3-Flash (Oct 10)</td><td>97,373</td><td>605s</td><td>0</td><td>2,400 pts · stage 6</td></tr>
+    <tr><td>DeepSeek-V4.1-Flash-TF (Oct 11)</td><td>86,000</td><td>984s</td><td>0</td><td>2,256 pts · stage 7</td></tr>
+    <tr><td>qwen3.8-flash-next (Dec 3 rerun)</td><td>—¹</td><td>—¹</td><td>0</td><td>4,585 pts · stage 9 (rev-2 soak)</td></tr>
+    <tr class="win"><td>qwen4-35b-a3b (Dec 5)</td><td>49,674</td><td>227.6s</td><td>0</td><td><b>9,465 pts · stage 9</b> · 2 lives left</td></tr>
+  </table>
+  <p class="note">¹ in-session agent run — one-shot harness wasn't attached. Read: qwen4-35b-a3b is the cheapest (half of GLM's tokens), fastest (2.7× GLM, 4.3× DS41 wall), and highest-scoring entry of the shootout — and it thought less than half of what DS41 did (101K chars / 35.8K tokens vs 183K) while still writing a complete, error-free game first try.</p>
+  <p class="note"><b>Dec-5 patches (post-soak, labeled, two rounds):</b> round 1 — swat buffered on airborne presses (fires on landing), lingering hitbox through the 0.22 s swing, high-swipe box so birds across their 375–410 lane get one-shotted per spec, whiff thwip deferred to swing end; rev-3 menu behavior (sim frozen on the menu, cat sits on the rail staring at the viewer until you start). Round 2 — fence-relative rodent gait (mice were moonwalking: the rail scrolls at world speed under them, they now move at own speed + scroll), SWAT/MEOW/DUCK touch buttons for coarse pointers, cancelable-guarded touch preventDefault, inline favicon. Command matrix (<code>harness/commands.js</code>): 27/27. Shipped build re-soak: <b>3,390 pts · stage 9 · 1 life left · 0 console + 0 page errors</b> (rodents close at fence-scroll + own speed now, so the autopilot takes more hits than the pre-physics-fix 8,040 run). The raw one-shot (9,465 pts · stage 9) is preserved unpatched as <a href="qwen4-game-oneshot.html">qwen4-game-oneshot.html</a>.</p>
+</main>
+</body>
+</html>
