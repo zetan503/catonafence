@@ -118,6 +118,8 @@ git push --force origin "$(git commit-tree "$(git rev-parse HEAD:site)" -m "Page
 ```
 (`--force` is required: the snapshot commit is parentless, so every republish is a non-fast-forward over the previous one.)
 
+The snapshot must be self-consistent: the headline Play URL `/game.html` **is** `site/game.html` (the Dec-3 build; the hand-built baseline lives at `site/baseline-game.html`). Do not rely on hidden tree overrides at republish time — on 2026-12-05 two plain republishes silently reverted `/game.html` to the baseline until `site/` was restructured this way.
+
 Deploy takes ~30–60 s; no `.nojekyll` needed (no underscores in filenames).
 
 ## Repo layout
@@ -131,7 +133,8 @@ harness/             run-game.py (streaming SSE one-shot runner) + soak.js (prob
 site/
   index.html         self-contained SVG bake-off page (inlined SVGs, live anims)
   game-compare.html  game shootout scoreboard
-  game.html          hand-built reference game
+  baseline-game.html hand-built reference game
+  game.html          Dec-3 build — what Pages serves at /game.html
   glm-game.html      GLM-5.3-Flash one-shot
   spark-game.html    qwen3.8-flash-next one-shot, Oct 10 (DNF, kept for the autopsy)
   ds41-game.html     DeepSeek-V4.1-Flash-TF one-shot — October winner
